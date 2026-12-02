@@ -34,9 +34,22 @@ figures/      그래프 및 시각화
 docs/         연구 계획 및 개발 기록
 ```
 
-## 실행 계획
+## 현재 구현
 
-현재 단계는 초기 환경 구축과 연구 계획 수립입니다. 알고리즘 구현, 정확성 테스트, 성능 실험은 아직 진행하지 않았습니다.
+- Naive Search는 `src.naive.naive_search(text, pattern)`으로 호출하며, 모든 일치 시작 인덱스를 오름차순 리스트로 반환합니다.
+- 문자 비교 횟수는 별도 함수인 `src.naive.naive_search_with_comparisons(text, pattern)`으로 확인할 수 있습니다. 반환값은 `(인덱스 리스트, 비교 횟수)`입니다.
+- 두 함수 모두 겹치는 일치를 포함하고, 빈 패턴에는 `0`부터 `len(text)`까지의 경계 인덱스를 반환합니다. 일반 검색 함수는 비교 횟수를 계측하지 않습니다.
+- KMP와 Boyer-Moore는 아직 구현하지 않았으며, 성능 측정도 시작하지 않았습니다.
+
+테스트는 저장소 루트에서 다음 명령으로 실행합니다.
+
+```sh
+python3 -m unittest discover -s tests -v
+```
+
+세 알고리즘에 공통으로 적용할 API 계약, 비교 횟수 정의 및 복잡도는 [알고리즘 문서](docs/ALGORITHMS.md)를 참고하세요.
+
+## 실행 계획
 
 1. Naive Search, KMP, Bad Character 및 Good Suffix 규칙을 모두 사용하는 Boyer-Moore를 구현하고 테스트합니다.
 2. 텍스트·패턴 길이, 문자 분포, 일치/불일치 여부와 위치를 달리한 입력을 구성합니다.
