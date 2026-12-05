@@ -31,6 +31,16 @@ positions, preprocessing_comparisons, search_comparisons = (
 
 Python 문자열 인덱스는 Unicode 코드 포인트 단위다. 이 구현은 정규화하지 않으며, 각 인덱스 위치의 코드 포인트를 직접 비교한다.
 
+### 알고리즘별 호출 및 계측 API
+
+| 알고리즘 | 일반 검색 | 별도 계측 검색 | 전처리 재사용 |
+| --- | --- | --- | --- |
+| Naive | `naive_search(text, pattern) -> list[int]` | `naive_search_with_comparisons(...) -> (위치, 검색 비교)` | 없음 |
+| KMP | `kmp_search(text, pattern) -> list[int]` | `kmp_search_with_comparisons(...) -> (위치, 전처리 비교, 검색 비교)` | `compute_lps` + `kmp_search_with_lps` |
+| Boyer-Moore | `boyer_moore_search(text, pattern, mode=...) -> list[int]` | `boyer_moore_search_with_stats(...) -> (위치, 통계)` | `preprocess_boyer_moore` + `boyer_moore_search_with_preprocessing` |
+
+세 일반 검색 API는 모두 정렬된 모든 일치 위치를 반환하며 비교·이동 카운터를 수집하지 않는다. 계측 함수는 일반 함수와 분리되어 있다. KMP의 계측 반환값은 전처리와 검색 비교를 나누며, Boyer-Moore는 비교뿐 아니라 정렬 이동 횟수와 거리를 포함하는 `BoyerMooreStats`를 반환한다. Naive는 전처리 단계가 없다. KMP LPS와 Boyer-Moore 테이블은 여러 검색에서 재사용할 수 있고 검색 과정에서 변경되지 않는다. 따라서 벤치마크에서 세 알고리즘의 일반 검색을 공통으로 호출할 때는 함수 이름을 얇은 호출 어댑터로 맞출 수 있지만, 공개 API 자체를 변경할 필요는 없다.
+
 ## Naive Search
 
 패턴의 길이를 `m`, 텍스트의 길이를 `n`이라 한다. 가능한 각 시작 위치에 패턴을 정렬한 뒤 왼쪽에서 오른쪽으로 문자를 비교한다. 불일치하면 그 위치의 비교를 멈추고 다음 시작 위치로 이동한다. 패턴이 모두 일치하면 현재 시작 위치를 결과에 추가하고, 다음 위치도 검사하므로 겹치는 일치를 놓치지 않는다.
@@ -163,7 +173,7 @@ positions, stats = boyer_moore_search_with_stats(
 
 ### 규칙 선택과 이동
 
-`boyer_moore_search`, `boyer_moore_search_with_preprocessing` 및 계측 API는 다음 `mode`를 지원하며 기본값은 `"both"`다.
+`boyer_moore_search`, `boyer_moore_search_with_preprocessing` 및 계측 API는 다음 `mode`를 지원하며 기본값은 `"both"`다. 아래 일치 후 이동 열은 기본 실험(`experiment_mode="default"`)을 나타낸다.
 
 | 모드 | 불일치 시 이동 | 완전 일치 후 이동 |
 | --- | --- | --- |
@@ -175,10 +185,17 @@ positions, stats = boyer_moore_search_with_stats(
 
 완전 일치 후의 이동은 모드 간에 동일하지 않다. Bad Character Only는 1만큼 이동하고, Good Suffix Only와 Both는 `good_suffix[0]`만큼 이동한다. 이 차이는 겹치는 일치를 보존하면서도 다음 정렬 수와 검색 비교 횟수에 영향을 줄 수 있으므로, 세 모드의 비교 횟수 차이를 불일치 규칙만의 순수 효과라고 해석하면 안 된다. 예를 들어 텍스트 `ABCDABCD`, 패턴 `ABCD`는 세 모드 모두 `[0, 4]`를 반환하지만 Bad Character Only는 검색 비교 9회·정렬 이동 3회, 나머지 모드는 검색 비교 8회·이동 2회다. 이 차이는 완전 일치 뒤 Bad Character Only가 1만큼 이동하여 중간 정렬을 한 번 더 검사하는 데서 비롯된다. 기존 대표 입력 결과는 이 정의에 따른 값으로 유지한다.
 
+### 규칙별 통제 실험 모드
+
+`experiment_mode="controlled"`는 기존 `mode`와 별개의 실험 옵션이며, `boyer_moore_search`, 전처리 재사용 검색 및 계측 검색 모두에서 사용할 수 있다. 통제 모드에서는 Bad Character Only, Good Suffix Only, Both 모두 완전 일치 뒤 정확히 1칸 이동한다. 불일치 뒤에는 선택한 규칙(또는 두 규칙 중 큰 안전 이동)을 그대로 적용한다. 기본 모드는 기존과 동일하게 `experiment_mode="default"`이며, 기존 일치 후 이동과 이전 DAY 4 측정 결과를 변경하지 않는다.
+
+세 모드 모두 기존과 똑같이 Bad Character 및 Good Suffix 테이블을 전처리하며, 같은 불변 테이블 객체를 통제 실험의 세 검색에 재사용할 수 있다. 그러므로 전처리 작업량은 고정하고, 완전 일치 뒤 이동 차이의 영향을 제거해 불일치 처리 규칙의 기여도를 비교할 수 있다. 이 통제 실험은 불일치 규칙 간 차이를 분리하기 위한 보조 분석이며, 기본 동작에서 알고리즘이 제공하는 전체 성능 비교를 대체하지 않는다. 두 실험 모드 모두 정확한 모든 일치 위치를 반환해야 한다.
+
 일반 검색은 `boyer_moore_search(text, pattern, mode="both")`이며 통계를 수집하지 않는다. 전처리를 재사용하려면 `preprocess_boyer_moore`와 `boyer_moore_search_with_preprocessing`을 사용한다. 계측은 별도 함수로 분리했다.
 
 - `preprocess_boyer_moore_with_comparisons(pattern)`은 `(테이블, 전처리 중 패턴 문자 비교 횟수)`를 반환한다.
 - `boyer_moore_search_with_stats(text, pattern, preprocessing=None, mode="both")`는 `(위치, BoyerMooreStats)`를 반환한다. 전처리 테이블을 제공하지 않으면 그 실행의 전처리 비교와 검색 비교를 나누어 기록한다. 테이블을 재사용하면 이미 수행된 전처리는 이 검색 실행에 포함되지 않으므로 `preprocessing_comparisons`는 0이다. 전처리 횟수를 따로 측정하려면 위의 계측 전처리 함수를 사용한다.
+- 세 검색 함수는 `experiment_mode="default" | "controlled"` 키워드 인자를 지원한다. 이는 규칙 `mode`와 독립적이며, 검색 비교 횟수와 이동 통계는 실제 적용한 실험 모드의 값을 기록한다.
 - 전처리 비교 횟수는 Strong Good Suffix 테이블 계산에서 수행한 패턴 문자 간 비교만 센다. Bad Character 딕셔너리 구성에는 문자-문자 비교가 없다. 검색 비교 횟수는 검색 중 텍스트 문자와 패턴 문자의 비교만 센다.
 - 모든 모드는 선택한 규칙과 관계없이 Bad Character 및 Strong Good Suffix 테이블을 모두 전처리한다. 따라서 일반 검색 전체 경로와 전처리를 포함한 계측 실행에는 비활성화된 규칙의 전처리 비용도 포함된다. 특히 Bad Character Only 계측의 `preprocessing_comparisons`에도 사용하지 않는 Good Suffix 테이블 계산의 패턴 비교가 들어간다. 모드별 순수 검색 비교를 볼 때는 전처리 횟수와 분리하고, 전처리를 재사용하는 경우에는 이미 수행된 전처리 비교를 해당 검색 실행에 중복 합산하지 않는다. 현재 구현은 규칙별 조건부 전처리를 하지 않는다.
 - `pattern_shifts`는 각 정렬을 검사한 뒤 적용한 이동 횟수다. 검색을 끝내기 위해 마지막 정렬에서 범위를 벗어나게 적용하는 이동도 포함한다. `total_shift_distance`는 마지막 종료 이동까지 포함한 이동량의 합이고, `average_shift_distance`는 이를 이동 횟수로 나눈 값이다. 따라서 매치가 연속된 `A^n`/`A^m` 입력에서 마지막 매치 뒤 종료 이동까지 이동 횟수에 포함된다. 검사할 정렬이 없으면 이동 관련 값은 모두 0이다.

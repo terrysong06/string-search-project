@@ -249,11 +249,25 @@ class BoyerMooreTests(unittest.TestCase):
                             counted, _ = boyer_moore_search_with_stats(
                                 text, pattern, mode=mode
                             )
+                            controlled = boyer_moore_search(
+                                text,
+                                pattern,
+                                mode=mode,
+                                experiment_mode="controlled",
+                            )
+                            controlled_counted, _ = boyer_moore_search_with_stats(
+                                text,
+                                pattern,
+                                mode=mode,
+                                experiment_mode="controlled",
+                            )
                             with self.subTest(
                                 text=text, pattern=pattern, mode=mode
                             ):
                                 self.assertEqual(ordinary, expected)
                                 self.assertEqual(counted, expected)
+                                self.assertEqual(controlled, expected)
+                                self.assertEqual(controlled_counted, expected)
                                 self.assertEqual(ordinary, naive)
                                 self.assertEqual(ordinary, kmp)
                         checked += 1
@@ -286,8 +300,22 @@ class BoyerMooreTests(unittest.TestCase):
                             counted, _ = boyer_moore_search_with_stats(
                                 text, pattern, mode=mode
                             )
+                            controlled = boyer_moore_search(
+                                text,
+                                pattern,
+                                mode=mode,
+                                experiment_mode="controlled",
+                            )
+                            controlled_counted, _ = boyer_moore_search_with_stats(
+                                text,
+                                pattern,
+                                mode=mode,
+                                experiment_mode="controlled",
+                            )
                             self.assertEqual(ordinary, expected)
                             self.assertEqual(counted, expected)
+                            self.assertEqual(controlled, expected)
+                            self.assertEqual(controlled_counted, expected)
                         checked += 1
 
         self.assertEqual(checked, 132253)

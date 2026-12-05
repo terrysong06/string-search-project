@@ -4,6 +4,7 @@ from typing import Literal, Mapping, Sequence
 
 
 RuleMode = Literal["bad_character_only", "good_suffix_only", "both"]
+ExperimentMode = Literal["default", "controlled"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -117,6 +118,14 @@ def _validate_mode(mode: str) -> RuleMode:
     )
 
 
+def _validate_experiment_mode(experiment_mode: str) -> ExperimentMode:
+    if experiment_mode == "default":
+        return "default"
+    if experiment_mode == "controlled":
+        return "controlled"
+    raise ValueError("experiment_mode must be 'default' or 'controlled'")
+
+
 def _mismatch_shift(
     tables: BoyerMoorePreprocessing,
     mismatched_character: str,
@@ -138,7 +147,13 @@ def _mismatch_shift(
     return max(bad_shift, suffix_shift)
 
 
-def _match_shift(tables: BoyerMoorePreprocessing, mode: RuleMode) -> int:
+def _match_shift(
+    tables: BoyerMoorePreprocessing,
+    mode: RuleMode,
+    experiment_mode: ExperimentMode,
+) -> int:
+    if experiment_mode == "controlled":
+        return 1
     if mode == "bad_character_only":
         return 1
     return tables.good_suffix[0]
@@ -157,9 +172,11 @@ def boyer_moore_search_with_preprocessing(
     preprocessing: BoyerMoorePreprocessing,
     *,
     mode: RuleMode = "both",
+    experiment_mode: ExperimentMode = "default",
 ) -> list[int]:
     """Search with reusable preprocessing tables and no instrumentation."""
     selected_mode = _validate_mode(mode)
+    selected_experiment_mode = _validate_experiment_mode(experiment_mode)
     _check_preprocessing(pattern, preprocessing)
     pattern_length = len(pattern)
     if pattern_length == 0:
@@ -178,7 +195,9 @@ def boyer_moore_search_with_preprocessing(
 
         if pattern_index < 0:
             positions.append(alignment)
-            alignment += _match_shift(preprocessing, selected_mode)
+            alignment += _match_shift(
+                preprocessing, selected_mode, selected_experiment_mode
+            )
         else:
             alignment += _mismatch_shift(
                 preprocessing,
@@ -191,12 +210,20 @@ def boyer_moore_search_with_preprocessing(
 
 
 def boyer_moore_search(
-    text: str, pattern: str, *, mode: RuleMode = "both"
+    text: str,
+    pattern: str,
+    *,
+    mode: RuleMode = "both",
+    experiment_mode: ExperimentMode = "default",
 ) -> list[int]:
     """Return every pattern start index without collecting search statistics."""
     preprocessing = preprocess_boyer_moore(pattern)
     return boyer_moore_search_with_preprocessing(
-        text, pattern, preprocessing, mode=mode
+        text,
+        pattern,
+        preprocessing,
+        mode=mode,
+        experiment_mode=experiment_mode,
     )
 
 
@@ -206,9 +233,11 @@ def boyer_moore_search_with_stats(
     *,
     preprocessing: BoyerMoorePreprocessing | None = None,
     mode: RuleMode = "both",
+    experiment_mode: ExperimentMode = "default",
 ) -> tuple[list[int], BoyerMooreStats]:
     """Run a separate instrumented search with comparison and shift statistics."""
     selected_mode = _validate_mode(mode)
+    selected_experiment_mode = _validate_experiment_mode(experiment_mode)
     if preprocessing is None:
         preprocessing, preprocessing_comparisons = (
             preprocess_boyer_moore_with_comparisons(pattern)
@@ -240,7 +269,9 @@ def boyer_moore_search_with_stats(
 
         if pattern_index < 0:
             positions.append(alignment)
-            shift_distance = _match_shift(preprocessing, selected_mode)
+            shift_distance = _match_shift(
+                preprocessing, selected_mode, selected_experiment_mode
+            )
         else:
             shift_distance = _mismatch_shift(
                 preprocessing,

@@ -1,0 +1,137 @@
+{
+  "date": "2026-12-05",
+  "python_version": "3.14.2",
+  "branch": "feature/05-correctness-validation",
+  "unit_tests": {
+    "command": "python3 -m unittest discover -s tests -v",
+    "total": 40,
+    "passed": 39,
+    "skipped": 1,
+    "result": "passed"
+  },
+  "existing_exhaustive_checks": {
+    "binary_search_combinations": 7905,
+    "ternary_search_combinations": 132253,
+    "kmp_lps_patterns": 511,
+    "good_suffix_patterns": 254,
+    "good_suffix_mismatch_positions": 1538,
+    "good_suffix_full_match_shifts": 254,
+    "controlled_boyer_moore_modes_in_binary_and_ternary_search": "passed"
+  },
+  "randomized_checks": {
+    "total_combinations": 10000,
+    "seeds": [42, 123, 2026, 31415, 27182],
+    "combinations_per_seed": 2000,
+    "presence_cases": 5000,
+    "absence_cases": 5000,
+    "alphabet_sizes": [2, 4, 26, 128],
+    "combinations_per_alphabet_size": {
+      "2": 2500,
+      "4": 2500,
+      "26": 2500,
+      "128": 2500
+    },
+    "text_length_range": [0, 500],
+    "pattern_length_range": [0, 100],
+    "empty_pattern_cases": 50,
+    "fixed_seed_reproducibility": "passed by regenerating every case from a fresh Random(seed)",
+    "result": "passed"
+  },
+  "stress_checks": {
+    "command": "STRING_SEARCH_RUN_STRESS=1 python3 -m unittest discover -s tests -p 'test_stress.py' -v",
+    "test_cases": 1,
+    "input_combinations": 32,
+    "search_results_compared": 320,
+    "result": "passed",
+    "executed": {
+      "random": {
+        "seed": 20261205,
+        "text_lengths": [10000, 100000, 1000000],
+        "pattern_lengths": [5, 10, 50, 100],
+        "combinations": 12,
+        "match_counts": "all zero"
+      },
+      "repeated_full_match": {
+        "text_length": 10000,
+        "pattern_lengths": [5, 10, 50, 100],
+        "combinations": 4,
+        "match_counts": [9996, 9991, 9951, 9901]
+      },
+      "late_mismatch": {
+        "text_length": 10000,
+        "pattern_lengths": [5, 10, 50, 100],
+        "combinations": 4,
+        "match_counts": "all zero"
+      },
+      "start_middle_end": {
+        "text_lengths": [10000, 100000, 1000000],
+        "pattern_lengths": [5, 10, 50, 100],
+        "combinations": 12,
+        "match_counts": "three per input"
+      }
+    },
+    "not_executed": [
+      "repeated_full_match at text lengths 100000 and 1000000",
+      "late_mismatch at text lengths 100000 and 1000000",
+      "the full Cartesian product across every stress type, text length, and pattern length"
+    ]
+  },
+  "controlled_boyer_moore": {
+    "input": {
+      "text": "ABCDABCD",
+      "pattern": "ABCD",
+      "positions_for_all_modes": [0, 4],
+      "preprocessing_reused": true
+    },
+    "stats": {
+      "bad_character_only": {
+        "default": [9, 3, 5],
+        "controlled": [9, 3, 5]
+      },
+      "good_suffix_only": {
+        "default": [8, 2, 8],
+        "controlled": [11, 5, 5]
+      },
+      "both": {
+        "default": [8, 2, 8],
+        "controlled": [9, 3, 5]
+      },
+      "tuple_fields": [
+        "search_comparisons",
+        "pattern_shifts",
+        "total_shift_distance"
+      ]
+    },
+    "independent_alignment_traces": {
+      "tuple_fields": [
+        "alignment",
+        "character_comparisons",
+        "applied_shift"
+      ],
+      "bad_character_only": {
+        "default": [[0, 4, 1], [1, 1, 3], [4, 4, 1]],
+        "controlled": [[0, 4, 1], [1, 1, 3], [4, 4, 1]]
+      },
+      "good_suffix_only": {
+        "default": [[0, 4, 4], [4, 4, 4]],
+        "controlled": [
+          [0, 4, 1],
+          [1, 1, 1],
+          [2, 1, 1],
+          [3, 1, 1],
+          [4, 4, 1]
+        ]
+      },
+      "both": {
+        "default": [[0, 4, 4], [4, 4, 4]],
+        "controlled": [[0, 4, 1], [1, 1, 3], [4, 4, 1]]
+      }
+    },
+    "exhaustive_and_randomized_correctness": "passed"
+  },
+  "benchmarks": {
+    "execution_time": "not_run",
+    "day_6_benchmark": "not_started",
+    "memory": "not_measured"
+  }
+}
