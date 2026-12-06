@@ -1,0 +1,26 @@
+{
+  "name": "pilot",
+  "purpose": "pilot_environment_validation_not_final_performance_results",
+  "input_type": "random",
+  "absence_mode": "guaranteed",
+  "insertion_position": "middle",
+  "data_seed": 42,
+  "order_seed": 2026,
+  "warmups": 3,
+  "repetitions": 20,
+  "algorithms": [
+    "naive",
+    "kmp",
+    {
+      "name": "boyer_moore",
+      "mode": "both",
+      "experiment_mode": "default"
+    }
+  ],
+  "cases": {
+    "text_lengths": [1000, 10000],
+    "pattern_lengths": [5, 50],
+    "alphabet_sizes": [4, 26],
+    "pattern_present": [true, false]
+  }
+}

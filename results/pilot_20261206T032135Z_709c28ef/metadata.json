@@ -1,0 +1,88 @@
+{
+  "run_id": "pilot_20261206T032135Z_709c28ef",
+  "started_at_utc": "2026-12-06T03:21:35.184795+00:00",
+  "completed_at_utc": "2026-12-06T03:21:37.281817+00:00",
+  "purpose": "pilot_environment_validation_not_final_performance_results",
+  "python_version": "3.14.2 (main, Oct 28 2026, 19:03:49) [GCC 13.3.0]",
+  "python_implementation": "CPython",
+  "operating_system": "Linux-6.8.0-1070-azure-x86_64-with-glibc2.39",
+  "hardware": {
+    "cpu_model": "AMD EPYC 7763 64-Core Processor",
+    "logical_cpu_count": 2,
+    "physical_core_count_reported": 1,
+    "process_cpu_affinity_count": 2,
+    "memory_total_bytes": 8328060928,
+    "container_resource_limits": {
+      "cpu_max": "max 100000"
+    }
+  },
+  "git": {
+    "commit": "44f06b0538f5676ae0a8d21eb3bb428ad43b8005",
+    "working_tree_changed": true,
+    "working_tree_status": "M README.md\n M docs/AI_USAGE.md\n M docs/ALGORITHMS.md\n M docs/DEV_LOG.md\n M docs/RESEARCH_PLAN.md\n?? configs/\n?? docs/BENCHMARK_PROTOCOL.md\n?? experiments/benchmark.py\n?? experiments/benchmark_stats.py\n?? experiments/datasets.py\n?? results/pilot_20261206T030829Z_06e45d9c/\n?? results/pilot_20261206T032031Z_a2dedd3e/\n?? tests/test_benchmark.py"
+  },
+  "source_sha256": {
+    "experiments/benchmark.py": "5282b5576366de8448da3c5678b90f487a744a420c84e9d07af1c7d33b775819",
+    "experiments/datasets.py": "3f1dfa92b69277e2c2d83eb0f6e9ae7dd7ee33e244b09709d45f103f6d855420",
+    "experiments/benchmark_stats.py": "80183192c081d04592c0503ce3b2c07492c5a76c8e9fdfa2e5e6053b37a612db",
+    "src/naive.py": "db55becbdaa07115f3ee970f8b760cf2d5fde533e2826412da3c745cb2f28f53",
+    "src/kmp.py": "1a8635bd40cc58bf8097ce30afc6933deda9b178b1d81e7006650ba0dc25dad1",
+    "src/boyer_moore.py": "ae04ecc5bd53690b71c980b0588338f69b306ba1b549b490c083b1ccd1b58e38"
+  },
+  "configuration_sha256": "81d768e608c71bc581e06393ebbf5e601c6f1e202f69eac7981c3cff7cbbe06f",
+  "configuration_file": "/workspaces/string-search-project/configs/pilot.json",
+  "configuration_file_sha256": "4e302ef49bbe5bbafda9d3808fa5d8d188e06325f51ff40b5ca1ea789dafd584",
+  "provenance_captured_at_utc": "2026-12-06T03:21:35.125115+00:00",
+  "repetitions": 20,
+  "warmups": 3,
+  "data_seed": 42,
+  "order_seed": 2026,
+  "gc_policy": "Garbage collection disabled during all warmup and timing calls, then restored to its prior state; the same policy applies to all algorithms.",
+  "timer": {
+    "function": "time.perf_counter_ns",
+    "unit": "ns",
+    "resolution_seconds": 1e-09,
+    "implementation": "clock_gettime(CLOCK_MONOTONIC)"
+  },
+  "input_case_count": 16,
+  "raw_measurement_row_count": 960,
+  "count_measurement_row_count": 48,
+  "configuration": {
+    "name": "pilot",
+    "purpose": "pilot_environment_validation_not_final_performance_results",
+    "input_type": "random",
+    "absence_mode": "guaranteed",
+    "insertion_position": "middle",
+    "data_seed": 42,
+    "order_seed": 2026,
+    "warmups": 3,
+    "repetitions": 20,
+    "algorithms": [
+      "naive",
+      "kmp",
+      {
+        "name": "boyer_moore",
+        "mode": "both",
+        "experiment_mode": "default"
+      }
+    ],
+    "cases": {
+      "text_lengths": [
+        1000,
+        10000
+      ],
+      "pattern_lengths": [
+        5,
+        50
+      ],
+      "alphabet_sizes": [
+        4,
+        26
+      ],
+      "pattern_present": [
+        true,
+        false
+      ]
+    }
+  }
+}

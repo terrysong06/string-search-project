@@ -1,0 +1,76 @@
+{
+  "run_id": "pilot_20261206T030829Z_06e45d9c",
+  "started_at_utc": "2026-12-06T03:08:29.991810+00:00",
+  "completed_at_utc": "2026-12-06T03:08:31.996789+00:00",
+  "purpose": "pilot_environment_validation_not_final_performance_results",
+  "python_version": "3.14.2 (main, Oct 28 2026, 19:03:49) [GCC 13.3.0]",
+  "python_implementation": "CPython",
+  "operating_system": "Linux-6.8.0-1070-azure-x86_64-with-glibc2.39",
+  "hardware": {
+    "cpu_model": "AMD EPYC 7763 64-Core Processor",
+    "logical_cpu_count": 2,
+    "physical_core_count_reported": 1,
+    "process_cpu_affinity_count": 2,
+    "memory_total_bytes": 8328060928,
+    "container_resource_limits": {
+      "cpu_max": "max 100000"
+    }
+  },
+  "git": {
+    "commit": "44f06b0538f5676ae0a8d21eb3bb428ad43b8005",
+    "working_tree_changed": true,
+    "working_tree_status": "?? configs/\n?? experiments/benchmark.py\n?? experiments/benchmark_stats.py\n?? experiments/datasets.py\n?? results/pilot_20261206T030829Z_06e45d9c/\n?? tests/test_benchmark.py"
+  },
+  "repetitions": 20,
+  "warmups": 3,
+  "data_seed": 42,
+  "order_seed": 2026,
+  "gc_policy": "Garbage collection disabled during all warmup and timing calls, then restored to its prior state; the same policy applies to all algorithms.",
+  "timer": {
+    "function": "time.perf_counter_ns",
+    "unit": "ns",
+    "resolution_seconds": 1e-09,
+    "implementation": "clock_gettime(CLOCK_MONOTONIC)"
+  },
+  "input_case_count": 16,
+  "raw_measurement_row_count": 960,
+  "count_measurement_row_count": 48,
+  "configuration": {
+    "name": "pilot",
+    "purpose": "pilot_environment_validation_not_final_performance_results",
+    "input_type": "random",
+    "absence_mode": "guaranteed",
+    "insertion_position": "middle",
+    "data_seed": 42,
+    "order_seed": 2026,
+    "warmups": 3,
+    "repetitions": 20,
+    "algorithms": [
+      "naive",
+      "kmp",
+      {
+        "name": "boyer_moore",
+        "mode": "both",
+        "experiment_mode": "default"
+      }
+    ],
+    "cases": {
+      "text_lengths": [
+        1000,
+        10000
+      ],
+      "pattern_lengths": [
+        5,
+        50
+      ],
+      "alphabet_sizes": [
+        4,
+        26
+      ],
+      "pattern_present": [
+        true,
+        false
+      ]
+    }
+  }
+}

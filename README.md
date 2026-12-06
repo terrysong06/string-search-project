@@ -46,7 +46,7 @@ docs/         연구 계획 및 개발 기록
 - Boyer-Moore에는 완전 일치 뒤 이동 차이를 통제하는 `experiment_mode="controlled"` 옵션도 있습니다. 이때 세 규칙 모드 모두 일치 후 1칸 이동하며, 불일치 뒤 규칙별 이동은 그대로 유지됩니다. 기존 기본 동작은 `experiment_mode="default"`이며, 통제 실험은 기본 성능 비교를 대체하지 않습니다.
 - 세 알고리즘의 일반 함수는 모두 위치 리스트를 반환하지만 계측 API와 전처리 재사용 방식은 다릅니다. Naive는 검색 함수와 비교 계측 함수가 있고 재사용 전처리가 없습니다. KMP는 LPS를 별도로 생성·재사용할 수 있고 계측 API는 전처리·검색 비교 횟수를 따로 반환합니다. Boyer-Moore는 두 불변 테이블을 함께 재사용하며, 계측 API는 비교·이동 통계를 반환합니다. 상세 호출 계약은 [알고리즘 문서](docs/ALGORITHMS.md)를 참고하세요.
 - 위치는 Python 문자열의 Unicode 코드 포인트 인덱스입니다. 입력을 정규화하지 않으므로 조합형·분해형 문자는 서로 다른 코드 포인트 시퀀스로 처리됩니다.
-- Naive Search, KMP 및 Boyer-Moore의 정확성 검증은 완료했습니다. 실행시간 벤치마크는 아직 시작하지 않았습니다.
+- Naive Search, KMP 및 Boyer-Moore의 정확성 검증과 DAY 6 측정 프레임워크 파일럿을 완료했습니다. 파일럿은 절차·환경 검증이며 본격적인 대규모 성능 비교는 아직 시작하지 않았습니다.
 
 일반 정확성 테스트와 장시간 스트레스 테스트는 저장소 루트에서 분리해 실행합니다.
 
@@ -56,6 +56,18 @@ STRING_SEARCH_RUN_STRESS=1 python3 -m unittest discover -s tests -p 'test_stress
 ```
 
 첫 번째 명령은 무작위·경계 사례 및 기존 단위 검증을 실행하며 대규모 스트레스 테스트는 건너뜁니다. 두 번째 명령은 기록된 대표 대규모 입력 조건만 실행합니다. 기준 결과와 실제 수행 범위는 [검증 기록](docs/VALIDATION.md)을 참고하세요.
+
+## 벤치마크 파일럿
+
+DAY 6 공정·재현 벤치마크 파일럿은 다음 명령으로 실행합니다.
+
+```sh
+python3 -m experiments.benchmark --config configs/pilot.json
+```
+
+매 실행은 `results/`에 고유한 새 결과 디렉터리를 만들며, 기존 원본을 덮어쓰지 않습니다. 실행 직후 디렉터리와 대표 조건의 측정 요약이 출력됩니다. `raw.csv`는 반복별 ns 측정과 실행 순서, `counts.csv`는 별도 문자 비교·이동 계측, `summary.csv`는 원본 기반 통계, `metadata.json`은 실행 환경·설정, `cases.json`은 입력 조건·시드·SHA-256을 담습니다.
+
+DAY 6 초기 파일럿(16개 조건, 시간 960행, 계측 48행)은 [`results/pilot_20261206T030829Z_06e45d9c/`](results/pilot_20261206T030829Z_06e45d9c/)에 보존되어 있습니다. 측정 구간의 결과 리스트 수명 수정 후 두 중간 실행은 [`results/pilot_20261206T032031Z_a2dedd3e/`](results/pilot_20261206T032031Z_a2dedd3e/) 및 [`results/pilot_20261206T032135Z_709c28ef/`](results/pilot_20261206T032135Z_709c28ef/)에, 결과 리스트와 전처리 테이블 모두를 타이머 전에 해제하는 최종 공정성 실행은 [`results/pilot_20261206T032240Z_d4cc49bc/`](results/pilot_20261206T032240Z_d4cc49bc/)에 있습니다. 네 실행은 각각 보존하며 결과를 합치지 않습니다. 최초 파일럿의 dirty working tree 소스는 해시로 식별할 수 없어 해당 기반 커밋만으로 정확히 재현할 수 없습니다. 수정 코드 파일럿부터는 측정 소스와 설정 파일의 SHA-256을 기록합니다. 모든 파일럿은 측정 절차 검증용이며 최종 성능 결과가 아닙니다. 입력 분류, 미존재 조건의 구성, 측정 수명 관리, CV/IQR 분석과 재현 한계는 [벤치마크 프로토콜](docs/BENCHMARK_PROTOCOL.md)을 참고하세요.
 
 ## 실행 계획
 
@@ -72,3 +84,4 @@ STRING_SEARCH_RUN_STRESS=1 python3 -m unittest discover -s tests -p 'test_stress
 - [개발 기록](docs/DEV_LOG.md)
 - [AI 활용 기록](docs/AI_USAGE.md)
 - [정확성 검증 기록](docs/VALIDATION.md)
+- [벤치마크 프로토콜](docs/BENCHMARK_PROTOCOL.md)

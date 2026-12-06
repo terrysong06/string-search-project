@@ -1,0 +1,512 @@
+import csv
+import hashlib
+import json
+import math
+import gc
+import itertools
+from pathlib import Path
+import random
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from experiments.benchmark import (
+    AlgorithmAdapter,
+    _algorithm_adapters,
+    _expand_cases,
+    _run_timing_trials,
+    run_benchmark,
+)
+from experiments.benchmark_stats import summarize_raw_rows, summarize_values
+from experiments.datasets import (
+    generate_case,
+    independent_positions,
+    _same_alphabet_absent_pattern,
+)
+
+
+def small_config():
+    return {
+        "name": "test",
+        "purpose": "unit_test",
+        "data_seed": 42,
+        "order_seed": 2026,
+        "warmups": 2,
+        "repetitions": 3,
+        "algorithms": [
+            "naive",
+            "kmp",
+            {
+                "name": "boyer_moore",
+                "mode": "both",
+                "experiment_mode": "default",
+            },
+        ],
+        "cases": {
+            "text_lengths": [20],
+            "pattern_lengths": [3],
+            "alphabet_sizes": [4],
+            "pattern_present": [True, False],
+        },
+    }
+
+
+class DatasetTests(unittest.TestCase):
+    def test_seed_reproduces_input_id_and_hashes(self):
+        parameters = dict(
+            text_length=80,
+            pattern_length=9,
+            alphabet_size=26,
+            seed=314,
+            pattern_present=True,
+            insertion_position="middle",
+        )
+        first = generate_case(**parameters)
+        replay = generate_case(**parameters)
+        self.assertEqual((first.text, first.pattern), (replay.text, replay.pattern))
+        self.assertEqual(first.case_id, replay.case_id)
+        self.assertEqual(first.text_sha256, replay.text_sha256)
+        self.assertEqual(first.pattern_sha256, replay.pattern_sha256)
+        self.assertEqual(first.match_count, len(independent_positions(first.text, first.pattern)))
+
+    def test_guaranteed_and_observed_absence_are_recorded_differently(self):
+        guaranteed = generate_case(
+            text_length=4,
+            pattern_length=5,
+            alphabet_size=4,
+            seed=42,
+            pattern_present=False,
+            absence_mode="guaranteed",
+        )
+        observed = generate_case(
+            text_length=4,
+            pattern_length=5,
+            alphabet_size=4,
+            seed=42,
+            pattern_present=False,
+            absence_mode="observed",
+        )
+        self.assertFalse(guaranteed.actual_pattern_present)
+        self.assertTrue(guaranteed.character_set_changed)
+        self.assertTrue(guaranteed.extra_character_used)
+        self.assertEqual(
+            guaranteed.absence_guarantee,
+            "pattern_uses_character_outside_text_alphabet",
+        )
+        self.assertEqual(guaranteed.input_type, "random_absent_extra_symbol")
+        self.assertEqual(guaranteed.generation_input_type, "random")
+        self.assertEqual(guaranteed.pattern[0], "\U0010ffff")
+        self.assertFalse(observed.actual_pattern_present)
+        self.assertFalse(observed.character_set_changed)
+        self.assertEqual(
+            observed.absence_guarantee, "observed_absence_without_alphabet_change"
+        )
+        same_alphabet = generate_case(
+            text_length=100,
+            pattern_length=10,
+            alphabet_size=4,
+            seed=2026,
+            pattern_present=False,
+            absence_mode="observed",
+        )
+        self.assertEqual(same_alphabet.input_type, "random_absent_same_alphabet")
+        self.assertFalse(same_alphabet.actual_pattern_present)
+        self.assertFalse(same_alphabet.extra_character_used)
+        self.assertLessEqual(
+            set(same_alphabet.pattern),
+            {chr(0x100 + index) for index in range(4)},
+        )
+        with self.assertRaisesRegex(ValueError, "absence is impossible"):
+            _same_alphabet_absent_pattern(
+                "Āā", 1, ("Ā", "ā"), random.Random(1)
+            )
+
+    def test_specialized_repeated_and_periodic_case_types(self):
+        exact = generate_case(
+            text_length=12,
+            pattern_length=4,
+            alphabet_size=2,
+            seed=1,
+            pattern_present=None,
+            input_type="repeated_full_match",
+        )
+        mismatch = generate_case(
+            text_length=12,
+            pattern_length=4,
+            alphabet_size=2,
+            seed=1,
+            pattern_present=None,
+            input_type="repeated_last_character_mismatch",
+        )
+        periodic = generate_case(
+            text_length=12,
+            pattern_length=4,
+            alphabet_size=4,
+            seed=1,
+            pattern_present=True,
+            input_type="periodic",
+        )
+        self.assertEqual(exact.match_count, 9)
+        self.assertEqual(mismatch.match_count, 0)
+        self.assertGreater(periodic.match_count, 0)
+
+
+class BenchmarkStatsTests(unittest.TestCase):
+    def test_known_sample_statistics_and_small_sample_policy(self):
+        result = summarize_values([1, 2, 3, 4])
+        self.assertEqual(result["sample_count"], 4)
+        self.assertEqual(result["mean"], 2.5)
+        self.assertEqual(result["median"], 2.5)
+        self.assertAlmostEqual(result["sample_stddev"], math.sqrt(5 / 3))
+        self.assertEqual(result["q1"], 1.75)
+        self.assertEqual(result["q3"], 3.25)
+        self.assertEqual(result["iqr"], 1.5)
+        self.assertAlmostEqual(result["cv"], math.sqrt(5 / 3) / 2.5)
+        singleton = summarize_values([7])
+        self.assertIsNone(singleton["sample_stddev"])
+        self.assertIsNone(singleton["cv"])
+
+    def test_speedup_uses_case_and_timing_matched_naive_median(self):
+        raw = [
+            {"case_id": "c1", "algorithm": "naive", "search_ns": 10, "preprocessing_ns": 0, "end_to_end_ns": 11},
+            {"case_id": "c1", "algorithm": "kmp", "search_ns": 5, "preprocessing_ns": 2, "end_to_end_ns": 8},
+            {"case_id": "c2", "algorithm": "naive", "search_ns": 90, "preprocessing_ns": 0, "end_to_end_ns": 91},
+            {"case_id": "c2", "algorithm": "kmp", "search_ns": 30, "preprocessing_ns": 2, "end_to_end_ns": 35},
+        ]
+        summary = summarize_raw_rows(raw)
+        by_key = {
+            (row["case_id"], row["algorithm"], row["timing_type"]): row
+            for row in summary
+        }
+        self.assertEqual(
+            by_key[("c1", "kmp", "search_ns")]["speedup_vs_naive"], 2.0
+        )
+        self.assertEqual(
+            by_key[("c2", "kmp", "search_ns")]["speedup_vs_naive"], 3.0
+        )
+        self.assertIsNone(
+            by_key[("c1", "naive", "preprocessing_ns")]["speedup_vs_naive"]
+        )
+
+
+class BenchmarkExecutionTests(unittest.TestCase):
+    def test_boyer_moore_modes_are_selectable_through_adapters(self):
+        case = generate_case(
+            text_length=30,
+            pattern_length=4,
+            alphabet_size=4,
+            seed=1,
+            pattern_present=True,
+        )
+        adapters = _algorithm_adapters(
+            [
+                {"name": "boyer_moore", "mode": "bad_character_only"},
+                {"name": "boyer_moore", "mode": "good_suffix_only"},
+                {"name": "boyer_moore", "mode": "both"},
+                {
+                    "name": "boyer_moore",
+                    "mode": "both",
+                    "experiment_mode": "controlled",
+                },
+            ]
+        )
+        self.assertEqual(
+            [adapter.algorithm_id for adapter in adapters],
+            [
+                "boyer_moore_bad_character_only",
+                "boyer_moore_good_suffix_only",
+                "boyer_moore_both",
+                "boyer_moore_both_controlled",
+            ],
+        )
+        result = _run_timing_trials(
+            case,
+            adapters,
+            independent_positions(case.text, case.pattern),
+            1,
+            2,
+            random.Random(2026),
+        )
+        self.assertEqual(len(result), 8)
+
+    def test_timing_separates_preprocessing_search_and_end_to_end(self):
+        case = generate_case(
+            text_length=5,
+            pattern_length=1,
+            alphabet_size=2,
+            seed=1,
+            pattern_present=True,
+        )
+        expected = independent_positions(case.text, case.pattern)
+        adapter = AlgorithmAdapter(
+            "fake",
+            "KMP",
+            "",
+            "",
+            lambda _pattern: ["table"],
+            lambda text, pattern, _table: independent_positions(text, pattern),
+            lambda text, pattern: independent_positions(text, pattern),
+        )
+        ticks = iter((0, 10, 20, 50, 100, 160))
+        with patch(
+            "experiments.benchmark.time.perf_counter_ns",
+            side_effect=lambda: next(ticks),
+        ):
+            result = _run_timing_trials(
+                case, [adapter], expected, 0, 1, random.Random(2026)
+            )[0]
+        self.assertEqual(result.preprocessing_ns, 10)
+        self.assertEqual(result.search_ns, 30)
+        self.assertEqual(result.end_to_end_ns, 60)
+
+    def test_previous_result_lists_are_released_outside_timed_calls(self):
+        case = generate_case(
+            text_length=5,
+            pattern_length=1,
+            alphabet_size=2,
+            seed=1,
+            pattern_present=True,
+        )
+        expected = independent_positions(case.text, case.pattern)
+        events = []
+        search_counter = itertools.count()
+        end_counter = itertools.count()
+
+        class TrackedPositions(list):
+            def __init__(self, values, label):
+                super().__init__(values)
+                self.label = label
+
+            def __del__(self):
+                events.append(f"{self.label}_released")
+
+        class TrackedTable:
+            def __init__(self, label):
+                self.label = label
+
+            def __del__(self):
+                events.append(f"{self.label}_released")
+
+        table_counter = itertools.count()
+
+        def preprocess(_pattern):
+            return TrackedTable(f"table{next(table_counter)}")
+
+        def search(_text, _pattern, _table):
+            label = f"search{next(search_counter)}"
+            return TrackedPositions(expected, label)
+
+        def end_to_end(_text, _pattern):
+            label = f"end{next(end_counter)}"
+            return TrackedPositions(expected, label)
+
+        adapter = AlgorithmAdapter(
+            "tracked",
+            "KMP",
+            "",
+            "",
+            preprocess,
+            search,
+            end_to_end,
+        )
+        ticks = itertools.count()
+
+        def clock():
+            value = next(ticks)
+            events.append(f"clock{value}")
+            return value * 10
+
+        with patch("experiments.benchmark.time.perf_counter_ns", side_effect=clock):
+            _run_timing_trials(
+                case, [adapter], expected, 0, 2, random.Random(2026)
+            )
+        self.assertLess(events.index("search0_released"), events.index("clock4"))
+        self.assertLess(events.index("table0_released"), events.index("clock4"))
+        self.assertLess(events.index("end0_released"), events.index("clock6"))
+
+    def test_timing_path_never_calls_instrumented_apis(self):
+        case = generate_case(
+            text_length=10,
+            pattern_length=2,
+            alphabet_size=2,
+            seed=1,
+            pattern_present=True,
+        )
+        with (
+            patch("experiments.benchmark.naive_search_with_comparisons", side_effect=AssertionError),
+            patch("experiments.benchmark.kmp_search_with_comparisons", side_effect=AssertionError),
+            patch("experiments.benchmark.boyer_moore_search_with_stats", side_effect=AssertionError),
+            patch("experiments.benchmark.preprocess_boyer_moore_with_comparisons", side_effect=AssertionError),
+            patch("experiments.benchmark.compute_lps_with_comparisons", side_effect=AssertionError),
+        ):
+            result = _run_timing_trials(
+                case,
+                _algorithm_adapters(
+                    ["naive", "kmp", {"name": "boyer_moore", "mode": "both"}]
+                ),
+                independent_positions(case.text, case.pattern),
+                1,
+                2,
+                random.Random(2026),
+            )
+        self.assertEqual(len(result), 6)
+
+    def test_reference_mismatch_fails_the_experiment(self):
+        case = generate_case(
+            text_length=10,
+            pattern_length=2,
+            alphabet_size=2,
+            seed=1,
+            pattern_present=True,
+        )
+        broken = AlgorithmAdapter(
+            "broken", "KMP", "", "", lambda _pattern: object(),
+            lambda _text, _pattern, _table: [], lambda _text, _pattern: []
+        )
+        with self.assertRaisesRegex(AssertionError, "disagrees with the reference"):
+            previous_gc_state = gc.isenabled()
+            gc.enable()
+            try:
+                _run_timing_trials(
+                    case,
+                    [broken],
+                    independent_positions(case.text, case.pattern),
+                    0,
+                    1,
+                    random.Random(1),
+                )
+            finally:
+                self.assertTrue(gc.isenabled())
+                if not previous_gc_state:
+                    gc.disable()
+
+    def test_repetitions_order_warmups_and_persisted_csv_json(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            output_root = Path(temporary_directory)
+            configuration = small_config()
+            config_path = output_root / "config.json"
+            config_path.write_text(
+                json.dumps(configuration, sort_keys=True), encoding="utf-8"
+            )
+            first_dir = run_benchmark(
+                configuration, output_root, config_path=config_path
+            )
+            second_dir = run_benchmark(small_config(), output_root)
+            self.assertNotEqual(first_dir, second_dir)
+            self.assertEqual(
+                {path.name for path in first_dir.iterdir()},
+                {"raw.csv", "counts.csv", "summary.csv", "metadata.json", "cases.json"},
+            )
+            with (first_dir / "raw.csv").open(newline="", encoding="utf-8") as file:
+                raw_rows = list(csv.DictReader(file))
+            self.assertEqual(len(raw_rows), 2 * 3 * 3)
+            for algorithm in ("naive", "kmp", "boyer_moore_both"):
+                algorithm_rows = [
+                    row for row in raw_rows if row["algorithm"] == algorithm
+                ]
+                self.assertEqual(
+                    [int(row["iteration"]) for row in algorithm_rows[:3]],
+                    [1, 2, 3],
+                )
+                if algorithm == "naive":
+                    self.assertTrue(
+                        all(row["preprocessing_ns"] == "0" for row in algorithm_rows)
+                    )
+            for case in {row["case_id"] for row in raw_rows}:
+                case_rows = [row for row in raw_rows if row["case_id"] == case]
+                expected_algorithms = {"naive", "kmp", "boyer_moore_both"}
+                for iteration in (1, 2, 3):
+                    iteration_rows = [
+                        row
+                        for row in case_rows
+                        if int(row["iteration"]) == iteration
+                    ]
+                    self.assertEqual(
+                        {row["algorithm"] for row in iteration_rows},
+                        expected_algorithms,
+                    )
+                    self.assertEqual(
+                        len({row["execution_order"] for row in iteration_rows}), 1
+                    )
+                    self.assertEqual(
+                        set(iteration_rows[0]["execution_order"].split(">")),
+                        expected_algorithms,
+                    )
+
+            with (second_dir / "raw.csv").open(newline="", encoding="utf-8") as file:
+                second_raw = list(csv.DictReader(file))
+            self.assertEqual(
+                [row["execution_order"] for row in raw_rows],
+                [row["execution_order"] for row in second_raw],
+            )
+
+            with (first_dir / "counts.csv").open(newline="", encoding="utf-8") as file:
+                count_rows = list(csv.DictReader(file))
+            self.assertEqual(len(count_rows), 2 * 3)
+            self.assertEqual(
+                count_rows[0]["instrumented_result_verified"], "True"
+            )
+            self.assertEqual(count_rows[0]["pattern_shifts"], "")
+
+            with (first_dir / "cases.json").open(encoding="utf-8") as file:
+                cases = json.load(file)
+            self.assertEqual(len(cases), 2)
+            self.assertTrue(all(case["text_sha256"] for case in cases))
+            with (first_dir / "metadata.json").open(encoding="utf-8") as file:
+                metadata = json.load(file)
+            self.assertEqual(metadata["raw_measurement_row_count"], len(raw_rows))
+            self.assertEqual(metadata["count_measurement_row_count"], len(count_rows))
+            self.assertEqual(metadata["timer"]["function"], "time.perf_counter_ns")
+            self.assertEqual(
+                set(metadata["source_sha256"]),
+                {
+                    "experiments/benchmark.py",
+                    "experiments/datasets.py",
+                    "experiments/benchmark_stats.py",
+                    "src/naive.py",
+                    "src/kmp.py",
+                    "src/boyer_moore.py",
+                },
+            )
+            self.assertTrue(metadata["configuration_sha256"])
+            self.assertEqual(
+                metadata["configuration_file_sha256"],
+                hashlib.sha256(config_path.read_bytes()).hexdigest(),
+            )
+
+            recomputed = summarize_raw_rows(raw_rows)
+            with (first_dir / "summary.csv").open(newline="", encoding="utf-8") as file:
+                saved_summary = list(csv.DictReader(file))
+            self.assertEqual(len(saved_summary), len(recomputed))
+            for saved, calculated in zip(saved_summary, recomputed):
+                for field in (
+                    "case_id",
+                    "algorithm",
+                    "timing_type",
+                    "sample_count",
+                    "mean",
+                    "median",
+                    "sample_stddev",
+                    "q1",
+                    "q3",
+                    "iqr",
+                    "speedup_vs_naive",
+                ):
+                    expected = calculated[field]
+                    actual = saved[field]
+                    if expected is None:
+                        self.assertEqual(actual, "")
+                    elif field in ("case_id", "algorithm", "timing_type"):
+                        self.assertEqual(actual, expected)
+                    else:
+                        self.assertAlmostEqual(float(actual), float(expected))
+
+    def test_pilot_configuration_has_sixteen_conditions(self):
+        config_path = Path(__file__).parents[1] / "configs" / "pilot.json"
+        config = json.loads(config_path.read_text(encoding="utf-8"))
+        cases = _expand_cases(config)
+        self.assertEqual(len(cases), 16)
+
+
+if __name__ == "__main__":
+    unittest.main()
