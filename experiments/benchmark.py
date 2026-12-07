@@ -25,6 +25,7 @@ from experiments.datasets import (
     ALPHABET_SIZES,
     DatasetCase,
     generate_case,
+    generate_length_case,
     independent_positions,
 )
 from src.boyer_moore import (
@@ -429,6 +430,8 @@ def _provenance_metadata(
         "experiments/benchmark.py",
         "experiments/datasets.py",
         "experiments/benchmark_stats.py",
+        "experiments/analyze_lengths.py",
+        "experiments/run_length_stage.py",
         "src/naive.py",
         "src/kmp.py",
         "src/boyer_moore.py",
@@ -483,7 +486,25 @@ def _expand_cases(config: dict[str, object]) -> list[DatasetCase]:
         insertion_position, (str, int)
     ):
         raise ValueError("insertion_position must be a label or an integer index")
-    base_seed = int(config["data_seed"])
+    input_seeds = config.get("input_seeds")
+    if input_seeds is not None and (
+        not isinstance(input_seeds, list)
+        or any(not isinstance(seed, int) or isinstance(seed, bool) for seed in input_seeds)
+        or len(set(input_seeds)) != len(input_seeds)
+    ):
+        raise ValueError("input_seeds must be a list of unique integers")
+    input_mode = config.get("input_mode", "independent_cases")
+    if input_mode not in ("independent_cases", "shared_text_length"):
+        raise ValueError("unsupported input_mode")
+    if input_mode == "shared_text_length" and input_seeds is None:
+        raise ValueError("shared_text_length requires explicit input_seeds")
+    if input_mode != "shared_text_length" and input_seeds is not None:
+        raise ValueError("input_seeds are only supported by shared_text_length")
+    if input_seeds is None:
+        base_seed = int(config["data_seed"])
+        seeds: Sequence[int] = [base_seed]
+    else:
+        seeds = input_seeds
     input_type = str(config.get("input_type", "random"))
     absence_mode = str(config.get("absence_mode", "guaranteed"))
     cases = []
@@ -492,19 +513,28 @@ def _expand_cases(config: dict[str, object]) -> list[DatasetCase]:
         for pattern_length in pattern_lengths:
             for alphabet_size in alphabet_sizes:
                 for presence in presences:
-                    cases.append(
-                        generate_case(
-                            text_length=int(text_length),
-                            pattern_length=int(pattern_length),
-                            alphabet_size=int(alphabet_size),
-                            seed=base_seed + index,
-                            pattern_present=presence,
-                            insertion_position=insertion_position,
-                            input_type=input_type,
-                            absence_mode=absence_mode,
-                        )
-                    )
-                    index += 1
+                    for seed in seeds:
+                        if input_mode == "shared_text_length":
+                            case = generate_length_case(
+                                text_length=int(text_length),
+                                pattern_length=int(pattern_length),
+                                alphabet_size=int(alphabet_size),
+                                seed=seed,
+                                pattern_present=presence,
+                            )
+                        else:
+                            case = generate_case(
+                                text_length=int(text_length),
+                                pattern_length=int(pattern_length),
+                                alphabet_size=int(alphabet_size),
+                                seed=base_seed + index,
+                                pattern_present=presence,
+                                insertion_position=insertion_position,
+                                input_type=input_type,
+                                absence_mode=absence_mode,
+                            )
+                        cases.append(case)
+                        index += 1
     if not cases:
         raise ValueError("case matrix must produce at least one input")
     return cases
@@ -671,7 +701,13 @@ def run_benchmark(
         "provenance_captured_at_utc": provenance["provenance_captured_at_utc"],
         "repetitions": repetitions,
         "warmups": warmups,
-        "data_seed": int(config["data_seed"]),
+        "data_seed": config.get("data_seed"),
+        "input_seeds": config.get("input_seeds", []),
+        "input_seed_policy": (
+            "explicit independent input seeds; no derived master-seed offsets"
+            if "input_seeds" in config
+            else "data_seed plus case index, for legacy configurations"
+        ),
         "order_seed": order_seed,
         "gc_policy": (
             "Garbage collection disabled during all warmup and timing calls, "

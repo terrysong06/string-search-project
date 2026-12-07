@@ -69,6 +69,20 @@ python3 -m experiments.benchmark --config configs/pilot.json
 
 DAY 6 초기 파일럿(16개 조건, 시간 960행, 계측 48행)은 [`results/pilot_20261206T030829Z_06e45d9c/`](results/pilot_20261206T030829Z_06e45d9c/)에 보존되어 있습니다. 측정 구간의 결과 리스트 수명 수정 후 두 중간 실행은 [`results/pilot_20261206T032031Z_a2dedd3e/`](results/pilot_20261206T032031Z_a2dedd3e/) 및 [`results/pilot_20261206T032135Z_709c28ef/`](results/pilot_20261206T032135Z_709c28ef/)에, 결과 리스트와 전처리 테이블 모두를 타이머 전에 해제하는 최종 공정성 실행은 [`results/pilot_20261206T032240Z_d4cc49bc/`](results/pilot_20261206T032240Z_d4cc49bc/)에 있습니다. 네 실행은 각각 보존하며 결과를 합치지 않습니다. 최초 파일럿의 dirty working tree 소스는 해시로 식별할 수 없어 해당 기반 커밋만으로 정확히 재현할 수 없습니다. 수정 코드 파일럿부터는 측정 소스와 설정 파일의 SHA-256을 기록합니다. 모든 파일럿은 측정 절차 검증용이며 최종 성능 결과가 아닙니다. 입력 분류, 미존재 조건의 구성, 측정 수명 관리, CV/IQR 분석과 재현 한계는 [벤치마크 프로토콜](docs/BENCHMARK_PROTOCOL.md)을 참고하세요.
 
+## DAY 7 길이 실험
+
+DAY 7은 알파벳 크기 26에서 텍스트 길이 `1,000/10,000/100,000/1,000,000`, 패턴 길이 `5/10/50/100`, 실제 존재/동일 알파벳 내 미존재, 입력 시드 `42/123/2026`을 비교합니다. 각 텍스트 길이별 24개 입력 조건을 순차 실행하며 stage마다 새 결과 디렉터리를 만듭니다.
+
+```sh
+python3 -m experiments.run_length_stage --stage A
+python3 -m experiments.run_length_stage --stage B
+python3 -m experiments.run_length_stage --stage C
+python3 -m experiments.run_length_stage --stage D
+python3 -m experiments.analyze_lengths results/length_stage_A/length_stage_A_* results/length_stage_B/length_stage_B_* results/length_stage_C/length_stage_C_* results/length_stage_D/length_stage_D_*
+```
+
+실행 시에는 앞 stage의 파일과 시간·행 수를 확인한 뒤 다음 stage로 진행합니다. 존재 패턴은 고정 시드 텍스트의 부분 문자열에서 선택하고, 부재 패턴은 같은 26문자 알파벳에서 조건부 추출해 독립 슬라이싱 기준으로 확인합니다. 두 존재 조건, 모든 패턴 길이와 세 알고리즘이 같은 `(n, seed)` 텍스트를 공유하며 텍스트는 삽입 등으로 변경하지 않습니다. 재현 방법, 완료/미실행 범위 및 실측 결과는 [DAY 7 길이 실험 기록](docs/LENGTH_EXPERIMENTS.md)에 실제 실행 결과만 기록합니다.
+
 ## 실행 계획
 
 1. Naive Search, KMP, Bad Character 및 Good Suffix 규칙을 모두 사용하는 Boyer-Moore를 구현하고 테스트합니다.

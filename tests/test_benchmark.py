@@ -17,9 +17,11 @@ from experiments.benchmark import (
     _run_timing_trials,
     run_benchmark,
 )
+from experiments.analyze_lengths import _slope
 from experiments.benchmark_stats import summarize_raw_rows, summarize_values
 from experiments.datasets import (
     generate_case,
+    generate_length_case,
     independent_positions,
     _same_alphabet_absent_pattern,
 )
@@ -150,6 +152,27 @@ class DatasetTests(unittest.TestCase):
         self.assertEqual(mismatch.match_count, 0)
         self.assertGreater(periodic.match_count, 0)
 
+    def test_length_case_shares_text_and_samples_absence_with_same_alphabet(self):
+        parameters = dict(
+            text_length=1_000,
+            pattern_length=5,
+            alphabet_size=26,
+            seed=42,
+        )
+        present = generate_length_case(**parameters, pattern_present=True)
+        absent = generate_length_case(**parameters, pattern_present=False)
+        self.assertEqual(present.text, absent.text)
+        self.assertEqual(present.text_sha256, absent.text_sha256)
+        self.assertTrue(present.actual_pattern_present)
+        self.assertFalse(absent.actual_pattern_present)
+        self.assertEqual(present.text[present.selected_pattern_start :][:5], present.pattern)
+        alphabet = {chr(0x100 + index) for index in range(26)}
+        self.assertLessEqual(set(absent.text), alphabet)
+        self.assertLessEqual(set(absent.pattern), alphabet)
+        self.assertFalse(absent.character_set_changed)
+        self.assertFalse(absent.extra_character_used)
+        self.assertGreaterEqual(absent.generation_attempts, 1)
+
 
 class BenchmarkStatsTests(unittest.TestCase):
     def test_known_sample_statistics_and_small_sample_policy(self):
@@ -187,6 +210,10 @@ class BenchmarkStatsTests(unittest.TestCase):
         self.assertIsNone(
             by_key[("c1", "naive", "preprocessing_ns")]["speedup_vs_naive"]
         )
+
+    def test_log_log_slope_is_exploratory_linear_regression(self):
+        self.assertAlmostEqual(_slope([1, 10, 100], [2, 20, 200]), 1.0)
+        self.assertIsNone(_slope([1, 10], [0, 2]))
 
 
 class BenchmarkExecutionTests(unittest.TestCase):
@@ -463,6 +490,8 @@ class BenchmarkExecutionTests(unittest.TestCase):
                     "experiments/benchmark.py",
                     "experiments/datasets.py",
                     "experiments/benchmark_stats.py",
+                    "experiments/analyze_lengths.py",
+                    "experiments/run_length_stage.py",
                     "src/naive.py",
                     "src/kmp.py",
                     "src/boyer_moore.py",
@@ -506,6 +535,46 @@ class BenchmarkExecutionTests(unittest.TestCase):
         config = json.loads(config_path.read_text(encoding="utf-8"))
         cases = _expand_cases(config)
         self.assertEqual(len(cases), 16)
+
+    def test_length_experiment_expands_96_explicit_seeded_cases(self):
+        config_path = Path(__file__).parents[1] / "configs" / "length_experiment.json"
+        config = json.loads(config_path.read_text(encoding="utf-8"))
+        cases = _expand_cases(config)
+        self.assertEqual(len(cases), 96)
+        self.assertEqual({case.seed for case in cases}, {42, 123, 2026})
+        self.assertEqual({case.alphabet_size for case in cases}, {26})
+        self.assertTrue(
+            all(case.actual_pattern_present == case.requested_pattern_present for case in cases)
+        )
+        for text_length in (1_000, 10_000, 100_000, 1_000_000):
+            for seed in (42, 123, 2026):
+                group = [
+                    case
+                    for case in cases
+                    if case.text_length == text_length and case.seed == seed
+                ]
+                self.assertEqual(len(group), 8)
+                self.assertEqual(len({case.text_sha256 for case in group}), 1)
+            self.assertEqual(
+                len(
+                    {
+                        case.text_sha256
+                        for case in cases
+                        if case.text_length == text_length
+                    }
+                ),
+                3,
+            )
+        absent = [case for case in cases if not case.requested_pattern_present]
+        self.assertTrue(
+            all(
+                case.input_type == "random_absent_same_alphabet"
+                and case.absence_mode == "observed"
+                and not case.character_set_changed
+                and not case.extra_character_used
+                for case in absent
+            )
+        )
 
 
 if __name__ == "__main__":

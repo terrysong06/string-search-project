@@ -83,6 +83,7 @@ class DatasetCase:
     match_count: int
     insertion_position: str | int
     actual_insertion_index: int | None
+    selected_pattern_start: int | None
     absence_mode: str
     absence_guarantee: str
     character_set_changed: bool
@@ -292,10 +293,99 @@ def generate_case(
         match_count=len(matches),
         insertion_position=insertion_position,
         actual_insertion_index=actual_insertion,
+        selected_pattern_start=None,
         absence_mode=absence_mode,
         absence_guarantee=absence_guarantee,
         character_set_changed=changed_charset,
         extra_character_used=used_extra_character,
         text_sha256=_sha256(text),
         pattern_sha256=_sha256(pattern),
+    )
+
+
+def generate_length_case(
+    *,
+    text_length: int,
+    pattern_length: int,
+    alphabet_size: int,
+    seed: int,
+    pattern_present: bool,
+) -> DatasetCase:
+    """Generate a length-experiment case without changing the seeded text."""
+    if text_length < 0 or pattern_length < 1:
+        raise ValueError("text_length must be non-negative and pattern_length positive")
+    if pattern_length > text_length:
+        raise ValueError("length experiments require pattern_length <= text_length")
+
+    alphabet = _alphabet(alphabet_size)
+    rng = random.Random(seed)
+    text = "".join(rng.choice(alphabet) for _ in range(text_length))
+    selected_start: int | None = None
+    attempts = 1
+
+    if pattern_present:
+        selected_start = rng.randrange(text_length - pattern_length + 1)
+        pattern = text[selected_start : selected_start + pattern_length]
+        input_type = "random"
+        absence_mode = "not_applicable"
+        absence_guarantee = "pattern_selected_from_unchanged_text"
+    else:
+        pattern = ""
+        for attempts in range(1, _MAX_ABSENCE_ATTEMPTS + 1):
+            candidate = "".join(rng.choice(alphabet) for _ in range(pattern_length))
+            if not independent_positions(text, candidate):
+                pattern = candidate
+                break
+        if not pattern:
+            raise RuntimeError(
+                "same-alphabet absent-pattern generation failed after "
+                f"{_MAX_ABSENCE_ATTEMPTS} attempts "
+                f"(n={text_length}, m={pattern_length}, seed={seed})"
+            )
+        input_type = "random_absent_same_alphabet"
+        absence_mode = "observed"
+        absence_guarantee = "conditional_same_alphabet_sampling_verified_absent"
+
+    matches = independent_positions(text, pattern)
+    if bool(matches) is not pattern_present:
+        raise AssertionError("length-experiment input failed independent verification")
+
+    text_hash = _sha256(text)
+    pattern_hash = _sha256(pattern)
+    identity = {
+        "input_type": input_type,
+        "n": text_length,
+        "m": pattern_length,
+        "alphabet_size": alphabet_size,
+        "seed": seed,
+        "pattern_present": pattern_present,
+        "text_sha256": text_hash,
+        "pattern_sha256": pattern_hash,
+    }
+    case_id = "case-" + hashlib.sha256(
+        json.dumps(identity, sort_keys=True).encode("utf-8")
+    ).hexdigest()[:16]
+    return DatasetCase(
+        case_id=case_id,
+        text=text,
+        pattern=pattern,
+        input_type=input_type,
+        generation_input_type="shared_text_random",
+        text_length=text_length,
+        pattern_length=pattern_length,
+        alphabet_size=alphabet_size,
+        seed=seed,
+        generation_attempts=attempts,
+        requested_pattern_present=pattern_present,
+        actual_pattern_present=bool(matches),
+        match_count=len(matches),
+        insertion_position="selected_substring" if pattern_present else "none",
+        actual_insertion_index=None,
+        selected_pattern_start=selected_start,
+        absence_mode=absence_mode,
+        absence_guarantee=absence_guarantee,
+        character_set_changed=False,
+        extra_character_used=False,
+        text_sha256=text_hash,
+        pattern_sha256=pattern_hash,
     )

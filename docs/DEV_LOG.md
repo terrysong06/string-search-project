@@ -96,3 +96,12 @@
 - 최초 metadata는 기반 커밋 `44f06b0`과 dirty 상태만 남기고 source/config 해시가 없어 실제 측정 소스를 정확히 식별할 수 없다. 기록을 소급 수정하지 않았다. 후속 파일럿은 실행 커밋, dirty 상태, 측정 소스 6개와 설정의 SHA-256을 기록했고 현재 파일 해시와 일치함을 검증했다.
 - 결과를 덮어쓰지 않고 입력 해시가 일치하는 별도 파일럿을 보존했다: 결과 리스트 수정 후 중간 실행 `results/pilot_20261206T032031Z_a2dedd3e/`, 같은 코드의 반복 실행 `results/pilot_20261206T032135Z_709c28ef/`, 결과 리스트와 전처리 테이블 수명을 모두 반영한 최종 공정성 실행 `results/pilot_20261206T032240Z_d4cc49bc/`. 각 실행은 16조건, `raw.csv` 960행, `counts.csv` 48행, `summary.csv` 144행이다. 네 파일럿 전체의 원본에서 summary를 재계산해 일치했고, 16조건의 입력 해시 및 일치 수도 비교했다. 마지막 실행 대표 조건 표는 `docs/BENCHMARK_PROTOCOL.md`에 기록했다.
 - 후속 변경 후 벤치마크 전용 테스트 12개가 통과했고 전체 일반 테스트는 52개 중 51개 통과, 기존 스트레스 테스트 1개는 skip됐다. 최초 staged `git diff --check`에서 Python CSV writer의 표준 CRLF 행 끝이 trailing whitespace로 판정되는 것을 발견했다. 기존 결과 파일을 변형하지 않고 `results/**/*.csv`의 CR을 행 종결자로 취급하도록 `.gitattributes`를 추가했으며, staged `git diff --cached --check`가 통과했다. 이슈 #6 완료 조건은 확인 결과 모두 구현·검증됐으나, 아직 커밋·push·merge 및 이슈 종료 전이다. DAY 7 대규모 실험은 시작하지 않았다.
+
+## 2026-12-07 — DAY 7 길이 실험 설정 및 실행
+
+- 시작 Git 상태는 깨끗했고 현재 HEAD, `develop`, `origin/develop` 모두 DAY 6 최종 커밋 `b76240f`였다. 원격 fetch 및 fast-forward 동기화 후 `feature/07-length-experiments`를 생성했다. GitHub 이슈 #7은 열린 상태다.
+- `configs/length_experiment.json`에 네 텍스트 길이, 네 패턴 길이, 알파벳 26, 존재/부재, 실제 입력 시드 42/123/2026, 실행 순서 시드 2026, 3 warmup/20 반복을 설정했다. Stage runner는 A–D 한 단계만 실행해 크기별 독립 결과 폴더를 만든다.
+- DAY 6의 추가 문자 미존재 문제를 반영해 텍스트/패턴에 같은 알파벳을 쓰고, 각 `(n, seed)`의 동일 텍스트를 모든 길이·존재 케이스에서 공유하도록 생성기를 추가했다. 존재 패턴은 고정 텍스트 부분 문자열로 선택하고, 부재 패턴은 조건부 샘플링 후 독립 슬라이싱 기준으로 확인한다. 생성 시도와 부재 유형을 기록하며 1,000회 실패 시 대체하지 않고 단계 실패 manifest를 남기도록 했다.
+- seed별 20회 중앙값 이후 세 입력 seed 통합, 입력에 짝지은 speedup, 조건별 승자 및 seed 간 일치, 불확실 표식, 스케일링과 선택 지도 분석기를 추가했다. README, 연구 계획, 벤치마크 프로토콜 및 `docs/LENGTH_EXPERIMENTS.md`를 갱신했다.
+- 사전 검증에서 벤치마크 전용 테스트가 처음 한 번 실패했다. provenance 소스 목록에 stage runner 추가가 기존 테스트의 예상 소스 집합과 달랐으며, 분석기 해시도 포함해 기대값을 갱신했다. 이후 벤치마크 전용 15개 테스트, Python 모듈 compile, stage runner help 및 `git diff --check`가 통과했다.
+- 이 시점에 DAY 7 실제 stage 측정은 아직 시작하지 않았으며, 결과 행이나 성능 결론을 만들지 않았다. 사전 측정 코드 고정 커밋을 만든 뒤 Stage A부터 순차 실행한다. push/merge 및 이슈 종료는 하지 않는다.
