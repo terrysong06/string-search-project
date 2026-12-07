@@ -71,7 +71,7 @@ DAY 6 초기 파일럿(16개 조건, 시간 960행, 계측 48행)은 [`results/p
 
 ## DAY 7 길이 실험
 
-DAY 7은 알파벳 크기 26에서 텍스트 길이 `1,000/10,000/100,000/1,000,000`, 패턴 길이 `5/10/50/100`, 실제 존재/동일 알파벳 내 미존재, 입력 시드 `42/123/2026`을 비교합니다. 각 텍스트 길이별 24개 입력 조건을 순차 실행하며 stage마다 새 결과 디렉터리를 만듭니다.
+DAY 7 실험은 알파벳 크기 26에서 텍스트 길이 `1,000/10,000/100,000/1,000,000`, 패턴 길이 `5/10/50/100`, 실제 존재/동일 알파벳 내 미존재, 직접 입력 시드 `42/123/2026`의 96조건을 모두 완료했습니다. 4개 stage는 순차 실행했고 stage별 결과를 별도 디렉터리에 보존했습니다. 전체 `raw.csv` 5,760행, `counts.csv` 288행, `summary.csv` 864행입니다. 최종 원본 감사·시드 통합·변동성 분석은 [`results/length_analysis_20261207T021305Z_7cad6766/`](results/length_analysis_20261207T021305Z_7cad6766/)에 보존했습니다. 대표 결과에서 BM Both가 32개 조건의 seed 통합 검색시간 및 end-to-end 최저였으나, 짧은 조건과 seed별 순위 변동은 [실험 기록](docs/LENGTH_EXPERIMENTS.md)에서 별도로 해석합니다.
 
 ```sh
 python3 -m experiments.run_length_stage --stage A
@@ -81,7 +81,7 @@ python3 -m experiments.run_length_stage --stage D
 python3 -m experiments.analyze_lengths results/length_stage_A/length_stage_A_* results/length_stage_B/length_stage_B_* results/length_stage_C/length_stage_C_* results/length_stage_D/length_stage_D_*
 ```
 
-실행 시에는 앞 stage의 파일과 시간·행 수를 확인한 뒤 다음 stage로 진행합니다. 존재 패턴은 고정 시드 텍스트의 부분 문자열에서 선택하고, 부재 패턴은 같은 26문자 알파벳에서 조건부 추출해 독립 슬라이싱 기준으로 확인합니다. 두 존재 조건, 모든 패턴 길이와 세 알고리즘이 같은 `(n, seed)` 텍스트를 공유하며 텍스트는 삽입 등으로 변경하지 않습니다. 재현 방법, 완료/미실행 범위 및 실측 결과는 [DAY 7 길이 실험 기록](docs/LENGTH_EXPERIMENTS.md)에 실제 실행 결과만 기록합니다.
+실행 시에는 앞 stage의 파일과 시간·행 수를 확인한 뒤 다음 stage로 진행합니다. 존재 패턴은 고정 시드 텍스트의 부분 문자열에서 선택하고, 부재 패턴은 같은 26문자 알파벳에서 조건부 추출해 독립 슬라이싱 기준으로 확인합니다. 두 존재 조건, 모든 패턴 길이와 세 알고리즘이 같은 `(n, seed)` 텍스트를 공유하며 텍스트는 삽입 등으로 변경하지 않습니다. 재현 명령, 결과 디렉터리와 분석 제한은 [DAY 7 길이 실험 기록](docs/LENGTH_EXPERIMENTS.md)에 있습니다.
 
 ## 실행 계획
 

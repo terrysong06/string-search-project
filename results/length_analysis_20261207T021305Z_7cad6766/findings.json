@@ -1,0 +1,265 @@
+{
+  "stages": [
+    {
+      "stage": "length_stage_A_20261207T015107Z_f9a5c957",
+      "input_cases": 24,
+      "raw_rows": 1440,
+      "count_rows": 72,
+      "summary_rows": 216,
+      "checks": {
+        "case_count": true,
+        "raw_row_count": true,
+        "count_row_count": true,
+        "independent_instrumented_results": true,
+        "exact_repetitions_and_warmups_excluded": true,
+        "algorithm_coverage": true,
+        "regenerated_inputs_and_independent_match_counts": true,
+        "shared_text_and_same_alphabet_absence": true,
+        "summary_recomputed_from_raw": true,
+        "explicit_three_input_seeds": true,
+        "config_file_hash": true,
+        "measurement_environment_recorded": true
+      },
+      "passed": true
+    },
+    {
+      "stage": "length_stage_B_20261207T015122Z_044df917",
+      "input_cases": 24,
+      "raw_rows": 1440,
+      "count_rows": 72,
+      "summary_rows": 216,
+      "checks": {
+        "case_count": true,
+        "raw_row_count": true,
+        "count_row_count": true,
+        "independent_instrumented_results": true,
+        "exact_repetitions_and_warmups_excluded": true,
+        "algorithm_coverage": true,
+        "regenerated_inputs_and_independent_match_counts": true,
+        "shared_text_and_same_alphabet_absence": true,
+        "summary_recomputed_from_raw": true,
+        "explicit_three_input_seeds": true,
+        "config_file_hash": true,
+        "measurement_environment_recorded": true
+      },
+      "passed": true
+    },
+    {
+      "stage": "length_stage_C_20261207T015138Z_664d4d55",
+      "input_cases": 24,
+      "raw_rows": 1440,
+      "count_rows": 72,
+      "summary_rows": 216,
+      "checks": {
+        "case_count": true,
+        "raw_row_count": true,
+        "count_row_count": true,
+        "independent_instrumented_results": true,
+        "exact_repetitions_and_warmups_excluded": true,
+        "algorithm_coverage": true,
+        "regenerated_inputs_and_independent_match_counts": true,
+        "shared_text_and_same_alphabet_absence": true,
+        "summary_recomputed_from_raw": true,
+        "explicit_three_input_seeds": true,
+        "config_file_hash": true,
+        "measurement_environment_recorded": true
+      },
+      "passed": true
+    },
+    {
+      "stage": "length_stage_D_20261207T015258Z_83161770",
+      "input_cases": 24,
+      "raw_rows": 1440,
+      "count_rows": 72,
+      "summary_rows": 216,
+      "checks": {
+        "case_count": true,
+        "raw_row_count": true,
+        "count_row_count": true,
+        "independent_instrumented_results": true,
+        "exact_repetitions_and_warmups_excluded": true,
+        "algorithm_coverage": true,
+        "regenerated_inputs_and_independent_match_counts": true,
+        "shared_text_and_same_alphabet_absence": true,
+        "summary_recomputed_from_raw": true,
+        "explicit_three_input_seeds": true,
+        "config_file_hash": true,
+        "measurement_environment_recorded": true
+      },
+      "passed": true
+    }
+  ],
+  "source_hash_checks": [
+    {
+      "stage": "length_stage_A_20261207T015107Z_f9a5c957",
+      "path": "experiments/benchmark.py",
+      "matches": true
+    },
+    {
+      "stage": "length_stage_A_20261207T015107Z_f9a5c957",
+      "path": "experiments/datasets.py",
+      "matches": true
+    },
+    {
+      "stage": "length_stage_A_20261207T015107Z_f9a5c957",
+      "path": "experiments/benchmark_stats.py",
+      "matches": true
+    },
+    {
+      "stage": "length_stage_A_20261207T015107Z_f9a5c957",
+      "path": "experiments/run_length_stage.py",
+      "matches": true
+    },
+    {
+      "stage": "length_stage_A_20261207T015107Z_f9a5c957",
+      "path": "src/naive.py",
+      "matches": true
+    },
+    {
+      "stage": "length_stage_A_20261207T015107Z_f9a5c957",
+      "path": "src/kmp.py",
+      "matches": true
+    },
+    {
+      "stage": "length_stage_A_20261207T015107Z_f9a5c957",
+      "path": "src/boyer_moore.py",
+      "matches": true
+    },
+    {
+      "stage": "length_stage_B_20261207T015122Z_044df917",
+      "path": "experiments/benchmark.py",
+      "matches": true
+    },
+    {
+      "stage": "length_stage_B_20261207T015122Z_044df917",
+      "path": "experiments/datasets.py",
+      "matches": true
+    },
+    {
+      "stage": "length_stage_B_20261207T015122Z_044df917",
+      "path": "experiments/benchmark_stats.py",
+      "matches": true
+    },
+    {
+      "stage": "length_stage_B_20261207T015122Z_044df917",
+      "path": "experiments/run_length_stage.py",
+      "matches": true
+    },
+    {
+      "stage": "length_stage_B_20261207T015122Z_044df917",
+      "path": "src/naive.py",
+      "matches": true
+    },
+    {
+      "stage": "length_stage_B_20261207T015122Z_044df917",
+      "path": "src/kmp.py",
+      "matches": true
+    },
+    {
+      "stage": "length_stage_B_20261207T015122Z_044df917",
+      "path": "src/boyer_moore.py",
+      "matches": true
+    },
+    {
+      "stage": "length_stage_C_20261207T015138Z_664d4d55",
+      "path": "experiments/benchmark.py",
+      "matches": true
+    },
+    {
+      "stage": "length_stage_C_20261207T015138Z_664d4d55",
+      "path": "experiments/datasets.py",
+      "matches": true
+    },
+    {
+      "stage": "length_stage_C_20261207T015138Z_664d4d55",
+      "path": "experiments/benchmark_stats.py",
+      "matches": true
+    },
+    {
+      "stage": "length_stage_C_20261207T015138Z_664d4d55",
+      "path": "experiments/run_length_stage.py",
+      "matches": true
+    },
+    {
+      "stage": "length_stage_C_20261207T015138Z_664d4d55",
+      "path": "src/naive.py",
+      "matches": true
+    },
+    {
+      "stage": "length_stage_C_20261207T015138Z_664d4d55",
+      "path": "src/kmp.py",
+      "matches": true
+    },
+    {
+      "stage": "length_stage_C_20261207T015138Z_664d4d55",
+      "path": "src/boyer_moore.py",
+      "matches": true
+    },
+    {
+      "stage": "length_stage_D_20261207T015258Z_83161770",
+      "path": "experiments/benchmark.py",
+      "matches": true
+    },
+    {
+      "stage": "length_stage_D_20261207T015258Z_83161770",
+      "path": "experiments/datasets.py",
+      "matches": true
+    },
+    {
+      "stage": "length_stage_D_20261207T015258Z_83161770",
+      "path": "experiments/benchmark_stats.py",
+      "matches": true
+    },
+    {
+      "stage": "length_stage_D_20261207T015258Z_83161770",
+      "path": "experiments/run_length_stage.py",
+      "matches": true
+    },
+    {
+      "stage": "length_stage_D_20261207T015258Z_83161770",
+      "path": "src/naive.py",
+      "matches": true
+    },
+    {
+      "stage": "length_stage_D_20261207T015258Z_83161770",
+      "path": "src/kmp.py",
+      "matches": true
+    },
+    {
+      "stage": "length_stage_D_20261207T015258Z_83161770",
+      "path": "src/boyer_moore.py",
+      "matches": true
+    }
+  ],
+  "analysis_source_sha256_at_measurement": {
+    "length_stage_A_20261207T015107Z_f9a5c957": "d1d0caa7265cb2cc99276ca285ecaa63a8d489d0df0c4a2fe493ea91087ed75c",
+    "length_stage_B_20261207T015122Z_044df917": "d1d0caa7265cb2cc99276ca285ecaa63a8d489d0df0c4a2fe493ea91087ed75c",
+    "length_stage_C_20261207T015138Z_664d4d55": "d1d0caa7265cb2cc99276ca285ecaa63a8d489d0df0c4a2fe493ea91087ed75c",
+    "length_stage_D_20261207T015258Z_83161770": "d1d0caa7265cb2cc99276ca285ecaa63a8d489d0df0c4a2fe493ea91087ed75c"
+  },
+  "analysis_source_sha256_current": "c6907a58d76ff22ec61d2659b9cb40357100602637b18b14387e1a5d994cf0f9",
+  "total_cases": 96,
+  "total_raw_rows": 5760,
+  "total_count_rows": 288,
+  "selection_uncertainty_margin_threshold": 1.05,
+  "selection_uncertainty_is_statistical_significance_test": false,
+  "between_seed_cv_definition": "sample standard deviation of the three per-seed repeated-run medians divided by their arithmetic mean",
+  "rank_tie_policy": "exact ties are joined with '='; pairwise rank inversions require strictly opposite ordering and exclude tied pairs",
+  "interpretation": "All repeated timing values are summarized within input first. Across-input summaries use the three per-seed medians; they do not treat 60 timings as independent input samples.",
+  "winner_counts": {
+    "naive": 0,
+    "kmp": 0,
+    "boyer_moore_both": 32
+  },
+  "certain_search_winner_counts": {
+    "naive": 0,
+    "kmp": 0,
+    "boyer_moore_both": 31
+  },
+  "conditions_with_search_end_to_end_winner_change": 0,
+  "conditions_with_comparison_time_winner_change": 0,
+  "conditions_with_search_comparison_time_rank_inversion": 20,
+  "conditions_with_seed_dependent_search_winner": 1,
+  "high_cv_search_groups": 90,
+  "search_iqr_p95_ns": 16235049.812499983
+}

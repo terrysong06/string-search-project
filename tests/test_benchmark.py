@@ -6,6 +6,7 @@ import gc
 import itertools
 from pathlib import Path
 import random
+import statistics
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -17,7 +18,13 @@ from experiments.benchmark import (
     _run_timing_trials,
     run_benchmark,
 )
-from experiments.analyze_lengths import _slope
+from experiments.analyze_lengths import (
+    _aggregate,
+    _pairwise_rank_inversions,
+    _rank_groups,
+    _slope,
+    _winner_label,
+)
 from experiments.benchmark_stats import summarize_raw_rows, summarize_values
 from experiments.datasets import (
     generate_case,
@@ -214,6 +221,84 @@ class BenchmarkStatsTests(unittest.TestCase):
     def test_log_log_slope_is_exploratory_linear_regression(self):
         self.assertAlmostEqual(_slope([1, 10, 100], [2, 20, 200]), 1.0)
         self.assertIsNone(_slope([1, 10], [0, 2]))
+
+    def test_pairwise_comparison_and_time_rank_inversions(self):
+        inversions = _pairwise_rank_inversions(
+            {"naive": 10.0, "kmp": 11.0, "boyer_moore_both": 2.0},
+            {"naive": 12.0, "kmp": 9.0, "boyer_moore_both": 1.0},
+        )
+        self.assertEqual(inversions, ["naive vs kmp"])
+
+    def test_analysis_ranks_preserve_exact_ties(self):
+        ranks = {"naive": 1037.0, "kmp": 1037.0, "boyer_moore_both": 228.0}
+        self.assertEqual(_winner_label(ranks), "boyer_moore_both")
+        self.assertEqual(
+            _rank_groups(ranks), "boyer_moore_both>naive=kmp"
+        )
+        self.assertEqual(_winner_label({"naive": 3.0, "kmp": 3.0}), "naive=kmp")
+
+    def test_seed_aggregation_separates_paired_and_aggregate_speedups(self):
+        algorithms = {
+            "naive": [10, 100, 1_000],
+            "kmp": [8, 70, 900],
+            "boyer_moore_both": [5, 10, 500],
+        }
+        cases = []
+        raw_rows = []
+        counts = []
+        for seed_index, seed in enumerate((42, 123, 2026)):
+            case_id = f"case-{seed}"
+            cases.append(
+                {
+                    "case_id": case_id,
+                    "text_length": 100,
+                    "pattern_length": 5,
+                    "actual_pattern_present": False,
+                    "seed": seed,
+                    "text_sha256": f"text-{seed}",
+                    "pattern_sha256": f"pattern-{seed}",
+                }
+            )
+            for algorithm, values in algorithms.items():
+                search_ns = values[seed_index]
+                raw_rows.append(
+                    {
+                        "case_id": case_id,
+                        "algorithm": algorithm,
+                        "preprocessing_ns": "0",
+                        "search_ns": str(search_ns),
+                        "end_to_end_ns": str(search_ns),
+                    }
+                )
+                counts.append(
+                    {
+                        "case_id": case_id,
+                        "algorithm": algorithm,
+                        "preprocessing_comparisons": "0",
+                        "search_comparisons": "1",
+                        "total_comparisons": "1",
+                        "pattern_shifts": "1",
+                        "average_shift_distance": "1.0",
+                    }
+                )
+        with tempfile.TemporaryDirectory() as temporary:
+            result_dir = Path(temporary)
+            (result_dir / "cases.json").write_text(json.dumps(cases), encoding="utf-8")
+            with (result_dir / "counts.csv").open("w", newline="", encoding="utf-8") as file:
+                writer = csv.DictWriter(file, fieldnames=list(counts[0]))
+                writer.writeheader()
+                writer.writerows(counts)
+            _, aggregates, *_ = _aggregate([result_dir], raw_rows)
+
+        bm = next(row for row in aggregates if row["algorithm"] == "boyer_moore_both")
+        self.assertEqual(bm["search_ns_paired_speedup_median"], 2.0)
+        self.assertEqual(
+            bm["search_ns_ratio_of_seed_aggregate_medians_vs_naive"], 10.0
+        )
+        seed_values = algorithms["boyer_moore_both"]
+        expected_cv = statistics.stdev(seed_values) / statistics.mean(seed_values)
+        self.assertAlmostEqual(bm["search_ns_seed_median_mean"], statistics.mean(seed_values))
+        self.assertAlmostEqual(bm["search_ns_between_seed_sample_cv"], expected_cv)
 
 
 class BenchmarkExecutionTests(unittest.TestCase):

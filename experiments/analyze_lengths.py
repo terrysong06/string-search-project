@@ -59,12 +59,46 @@ def _slope(xs: list[float], ys: list[float]) -> float | None:
     ) / denominator
 
 
+def _pairwise_rank_inversions(
+    time_values: dict[str, float], comparison_values: dict[str, float]
+) -> list[str]:
+    algorithms = tuple(time_values)
+    inversions = []
+    for index, first in enumerate(algorithms):
+        for second in algorithms[index + 1 :]:
+            time_difference = time_values[first] - time_values[second]
+            comparison_difference = (
+                comparison_values[first] - comparison_values[second]
+            )
+            if time_difference * comparison_difference < 0:
+                inversions.append(f"{first} vs {second}")
+    return inversions
+
+
+def _rank_groups(values: dict[str, float]) -> str:
+    groups: list[tuple[float, list[str]]] = []
+    for algorithm, value in sorted(values.items(), key=lambda item: item[1]):
+        if groups and value == groups[-1][0]:
+            groups[-1][1].append(algorithm)
+        else:
+            groups.append((value, [algorithm]))
+    return ">".join("=".join(algorithms) for _, algorithms in groups)
+
+
+def _winner_label(values: dict[str, float]) -> str:
+    best = min(values.values())
+    return "=".join(
+        algorithm for algorithm, value in values.items() if value == best
+    )
+
+
 def _validate_results(result_dirs: list[Path]) -> tuple[list[dict[str, object]], dict[str, object]]:
     cases_by_id: dict[str, dict[str, object]] = {}
     raw_rows: list[dict[str, str]] = []
     count_rows: list[dict[str, str]] = []
     stage_summaries: list[dict[str, object]] = []
     source_checks: list[dict[str, object]] = []
+    recorded_analysis_hashes: dict[str, str] = {}
 
     for result_dir in result_dirs:
         metadata = json.loads((result_dir / "metadata.json").read_text(encoding="utf-8"))
@@ -155,6 +189,9 @@ def _validate_results(result_dirs: list[Path]) -> tuple[list[dict[str, object]],
 
         recorded_hashes = metadata["source_sha256"]
         for relative_path, expected_hash in recorded_hashes.items():
+            if relative_path == "experiments/analyze_lengths.py":
+                recorded_analysis_hashes[metadata["run_id"]] = expected_hash
+                continue
             path = Path(__file__).resolve().parents[1] / relative_path
             actual_hash = hashlib.sha256(path.read_bytes()).hexdigest()
             source_checks.append(
@@ -218,6 +255,10 @@ def _validate_results(result_dirs: list[Path]) -> tuple[list[dict[str, object]],
         {
             "stages": stage_summaries,
             "source_hash_checks": source_checks,
+            "analysis_source_sha256_at_measurement": recorded_analysis_hashes,
+            "analysis_source_sha256_current": hashlib.sha256(
+                Path(__file__).read_bytes()
+            ).hexdigest(),
             "total_cases": len(cases_by_id),
             "total_raw_rows": len(raw_rows),
             "total_count_rows": len(count_rows),
@@ -297,8 +338,16 @@ def _aggregate(
         record["input_seed_count"] = len(rows)
         for timing in ("preprocessing_ns", *TIMINGS):
             values = [float(row[f"{timing}_median"]) for row in rows]
+            mean = statistics.fmean(values)
+            sample_stddev = _sample_stddev(values)
             record[f"{timing}_seed_median_median"] = _median(values)
-            record[f"{timing}_between_seed_sample_stddev"] = _sample_stddev(values)
+            record[f"{timing}_seed_median_mean"] = mean
+            record[f"{timing}_between_seed_sample_stddev"] = sample_stddev
+            record[f"{timing}_between_seed_sample_cv"] = (
+                sample_stddev / mean
+                if sample_stddev is not None and mean != 0
+                else None
+            )
         for timing in TIMINGS:
             paired_speedups = [
                 float(row[f"{timing}_speedup_vs_naive"])
@@ -321,6 +370,31 @@ def _aggregate(
             _median(shift_values) if shift_values else None
         )
         aggregated.append(record)
+
+    aggregate_by_key = {
+        (
+            row["text_length"],
+            row["pattern_length"],
+            row["pattern_present"],
+            row["algorithm"],
+        ): row
+        for row in aggregated
+    }
+    for row in aggregated:
+        naive = aggregate_by_key[
+            (
+                row["text_length"],
+                row["pattern_length"],
+                row["pattern_present"],
+                "naive",
+            )
+        ]
+        for timing in TIMINGS:
+            denominator = float(row[f"{timing}_seed_median_median"])
+            numerator = float(naive[f"{timing}_seed_median_median"])
+            row[f"{timing}_ratio_of_seed_aggregate_medians_vs_naive"] = (
+                numerator / denominator if denominator else None
+            )
 
     def metric_for(
         n: object, m: object, present: object, algorithm: str, metric: str
@@ -352,8 +426,8 @@ def _aggregate(
             algorithm: metric_for(n, m, present, algorithm, "end_to_end_ns_seed_median_median")
             for algorithm in ALGORITHMS
         }
-        search_winner = min(search_times, key=search_times.get)
-        end_winner = min(end_times, key=end_times.get)
+        search_winner = _winner_label(search_times)
+        end_winner = _winner_label(end_times)
         search_counts = {
             algorithm: metric_for(n, m, present, algorithm, "search_comparisons_seed_median")
             for algorithm in ALGORITHMS
@@ -362,8 +436,11 @@ def _aggregate(
             algorithm: metric_for(n, m, present, algorithm, "total_comparisons_seed_median")
             for algorithm in ALGORITHMS
         }
-        search_count_winner = min(search_counts, key=search_counts.get)
-        total_count_winner = min(total_counts, key=total_counts.get)
+        search_count_winner = _winner_label(search_counts)
+        total_count_winner = _winner_label(total_counts)
+        comparison_time_inversions = _pairwise_rank_inversions(
+            search_times, search_counts
+        )
         seed_winners: dict[str, list[str]] = {timing: [] for timing in TIMINGS}
         for seed in (42, 123, 2026):
             candidates = [
@@ -375,7 +452,12 @@ def _aggregate(
             ]
             for timing in TIMINGS:
                 seed_winners[timing].append(
-                    min(candidates, key=lambda row: float(row[f"{timing}_median"]))["algorithm"]
+                    _winner_label(
+                        {
+                            str(row["algorithm"]): float(row[f"{timing}_median"])
+                            for row in candidates
+                        }
+                    )
                 )
         search_margin = sorted(search_times.values())[1] / min(search_times.values())
         end_margin = sorted(end_times.values())[1] / min(end_times.values())
@@ -387,6 +469,14 @@ def _aggregate(
             "end_to_end_time_winner": end_winner,
             "search_comparison_count_winner": search_count_winner,
             "total_comparison_count_winner": total_count_winner,
+            "search_time_rank": _rank_groups(search_times),
+            "search_comparison_rank": _rank_groups(search_counts),
+            "search_comparison_time_rank_inversions": "|".join(
+                comparison_time_inversions
+            ),
+            "search_comparison_time_ranking_differs": bool(
+                comparison_time_inversions
+            ),
             "search_winner_margin_second_over_first": search_margin,
             "end_to_end_winner_margin_second_over_first": end_margin,
             "search_winners_by_seed": "|".join(seed_winners["search_ns"]),
@@ -567,6 +657,15 @@ def analyze(result_dirs: list[Path], output_root: Path = Path("results")) -> Pat
     findings = {
         **validation,
         "selection_uncertainty_margin_threshold": UNCERTAINTY_MARGIN,
+        "selection_uncertainty_is_statistical_significance_test": False,
+        "between_seed_cv_definition": (
+            "sample standard deviation of the three per-seed repeated-run medians "
+            "divided by their arithmetic mean"
+        ),
+        "rank_tie_policy": (
+            "exact ties are joined with '='; pairwise rank inversions require "
+            "strictly opposite ordering and exclude tied pairs"
+        ),
         "interpretation": (
             "All repeated timing values are summarized within input first. "
             "Across-input summaries use the three per-seed medians; they do not "
@@ -574,7 +673,15 @@ def analyze(result_dirs: list[Path], output_root: Path = Path("results")) -> Pat
         ),
         "winner_counts": {
             algorithm: sum(
-                row["search_time_winner"] == algorithm and not row["uncertain_search_result"]
+                algorithm in str(row["search_time_winner"]).split("=")
+                for row in selection_map
+            )
+            for algorithm in ALGORITHMS
+        },
+        "certain_search_winner_counts": {
+            algorithm: sum(
+                algorithm in str(row["search_time_winner"]).split("=")
+                and not row["uncertain_search_result"]
                 for row in selection_map
             )
             for algorithm in ALGORITHMS
@@ -584,6 +691,10 @@ def analyze(result_dirs: list[Path], output_root: Path = Path("results")) -> Pat
         ),
         "conditions_with_comparison_time_winner_change": sum(
             bool(row["comparison_vs_search_time_winner_differs"])
+            for row in selection_map
+        ),
+        "conditions_with_search_comparison_time_rank_inversion": sum(
+            bool(row["search_comparison_time_ranking_differs"])
             for row in selection_map
         ),
         "conditions_with_seed_dependent_search_winner": sum(
