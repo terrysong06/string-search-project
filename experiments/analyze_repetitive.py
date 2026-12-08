@@ -9,6 +9,7 @@ import hashlib
 import json
 from pathlib import Path
 import statistics
+import subprocess
 import uuid
 
 from experiments.benchmark import _expand_cases
@@ -101,7 +102,21 @@ def _validate_summaries(raw: list[dict[str, str]], saved: list[dict[str, str]]) 
     recalculated = summarize_raw_rows(raw)
     if len(recalculated) != len(saved):
         return False
-    for expected, actual in zip(recalculated, saved):
+    saved_by_key = {
+        (row["case_id"], row["algorithm"], row["timing_type"]): row
+        for row in saved
+    }
+    if len(saved_by_key) != len(saved):
+        return False
+    for expected in recalculated:
+        key = (
+            str(expected["case_id"]),
+            str(expected["algorithm"]),
+            str(expected["timing_type"]),
+        )
+        actual = saved_by_key.get(key)
+        if actual is None:
+            return False
         for field, value in expected.items():
             saved_value = actual.get(field, "")
             if value is None:
@@ -126,12 +141,33 @@ def _validate_provenance(metadata_rows: list[dict[str, object]]) -> bool:
         if not isinstance(hashes, dict):
             return False
         for relative_path, expected_hash in hashes.items():
+            if not isinstance(expected_hash, str):
+                return False
             source = repository_root / str(relative_path)
-            if not source.is_file():
-                return False
-            actual_hash = hashlib.sha256(source.read_bytes()).hexdigest()
+            actual_hash = (
+                hashlib.sha256(source.read_bytes()).hexdigest()
+                if source.is_file()
+                else None
+            )
             if actual_hash != expected_hash:
-                return False
+                git_record = metadata.get("git", {})
+                commit = (
+                    git_record.get("commit")
+                    if isinstance(git_record, dict)
+                    else None
+                )
+                if not commit:
+                    return False
+                try:
+                    committed_source = subprocess.check_output(
+                        ["git", "show", f"{commit}:{relative_path}"],
+                        cwd=repository_root,
+                        stderr=subprocess.DEVNULL,
+                    )
+                except (OSError, subprocess.CalledProcessError):
+                    return False
+                if hashlib.sha256(committed_source).hexdigest() != expected_hash:
+                    return False
         config_path = metadata.get("configuration_file")
         config_hash = metadata.get("configuration_file_sha256")
         if config_path and config_hash:
@@ -542,6 +578,16 @@ def analyze(
             for row in rule_counts
         ):
             raise AssertionError("BM rule match counts differ from regenerated inputs")
+        rule_audit.update(
+            {
+                "raw_measurement_rows": len(rule_raw),
+                "count_measurement_rows": len(rule_counts),
+                "summary_rows": len(rule_summaries),
+                "summary_recalculated": True,
+                "source_and_configuration_hashes_verified": True,
+                "input_sha256_replay_verified": True,
+            }
+        )
         metadata.extend(rule_metadata)
 
     day7_rows = compare_day7(
@@ -612,6 +658,9 @@ def analyze(
         for row in summaries
         if row.get("cv") and float(row["cv"]) >= 0.20 and row.get("iqr")
     ]
+    high_search_variability = [
+        row for row in high_variability if row["timing_type"] == "search_ns"
+    ]
     report = {
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "stage_directories": [str(path) for path in stage_directories],
@@ -633,9 +682,20 @@ def analyze(
         "input_sha256_replay_verified": cases_replayed,
         "source_and_configuration_hashes_verified": True,
         "boyer_moore_rules": rule_audit,
+        "measurement_commit": (
+            metadata[0]["git"]["commit"] if metadata else None
+        ),
         "result_condition_ids": [str(case["case_id"]) for case in cases],
         "unrun_main_conditions": unrun_conditions,
-        "high_variability_search_groups_cv_0_20_or_more": high_variability,
+        "high_variability_groups_cv_0_20_or_more": high_variability,
+        "high_variability_group_count": len(high_variability),
+        "high_variability_search_group_count": len(high_search_variability),
+        "maximum_search_cv": max(
+            (row["cv"] for row in high_search_variability), default=None
+        ),
+        "maximum_search_iqr_ns": max(
+            (row["iqr_ns"] for row in high_search_variability), default=None
+        ),
     }
     (output / "analysis.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"

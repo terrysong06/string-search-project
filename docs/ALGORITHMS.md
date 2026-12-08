@@ -257,4 +257,4 @@ Galil Rule이 없는 반복 완전 일치 입력 `text=A^1000`, `pattern=A^m`에
 - Naive Search: 구현 완료, 단위 테스트 검증 완료
 - KMP: 구현 완료, 기준 예제 및 전수 정확성 검증 완료
 - Boyer-Moore: Bad Character 및 Strong Good Suffix 구현, 3개 규칙 모드·전처리 재사용·비교/이동 계측 검증 완료
-- 실행시간 성능 벤치마크: 시작하지 않음
+- DAY 8 반복 문자열 실행시간 벤치마크: 42개 조건 측정 완료, 결과 및 미실행 범위는 [DAY 8 실험 기록](REPETITIVE_EXPERIMENTS.md) 참고

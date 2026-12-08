@@ -1,0 +1,189 @@
+{
+  "run_id": "repetitive_stage_A_20261208T014329Z_94dae5c9",
+  "started_at_utc": "2026-12-08T01:43:29.007461+00:00",
+  "completed_at_utc": "2026-12-08T01:43:30.860341+00:00",
+  "purpose": "day_8_repetitive_string_and_worst_case_experiments",
+  "python_version": "3.14.2 (main, Oct 28 2026, 19:03:49) [GCC 13.3.0]",
+  "python_implementation": "CPython",
+  "operating_system": "Linux-6.8.0-1070-azure-x86_64-with-glibc2.39",
+  "hardware": {
+    "cpu_model": "AMD EPYC 7763 64-Core Processor",
+    "logical_cpu_count": 2,
+    "physical_core_count_reported": 1,
+    "process_cpu_affinity_count": 2,
+    "memory_total_bytes": 8328060928,
+    "container_resource_limits": {
+      "cpu_max": "max 100000"
+    }
+  },
+  "git": {
+    "commit": "f6ae4229d5fa94f30d468535fdeafa881532ca68",
+    "working_tree_changed": false,
+    "working_tree_status": ""
+  },
+  "source_sha256": {
+    "experiments/benchmark.py": "314394417c1f657f64287db4a740eae86724c0ae2469ca58918088f5dc321377",
+    "experiments/datasets.py": "e47e192e4cbe9c4c194fbdcf0f2281f9b5f525b63ca09e0181c0122600201f59",
+    "experiments/benchmark_stats.py": "80183192c081d04592c0503ce3b2c07492c5a76c8e9fdfa2e5e6053b37a612db",
+    "experiments/analyze_lengths.py": "c6907a58d76ff22ec61d2659b9cb40357100602637b18b14387e1a5d994cf0f9",
+    "experiments/analyze_repetitive.py": "6bca0de8eb30fe67cda188412421b0762b57c5602a4978302b3b11e56b1951e6",
+    "experiments/run_length_stage.py": "a537c048bfa08c36cbeb1f61a0155c39c66eafb33fe8862aa617cbcc25cd5833",
+    "experiments/run_repetitive_stage.py": "6c0c9999691ad759f9201a536fa492705d1c3350e257f0b18e1424e88faad434",
+    "src/naive.py": "db55becbdaa07115f3ee970f8b760cf2d5fde533e2826412da3c745cb2f28f53",
+    "src/kmp.py": "1a8635bd40cc58bf8097ce30afc6933deda9b178b1d81e7006650ba0dc25dad1",
+    "src/boyer_moore.py": "ae04ecc5bd53690b71c980b0588338f69b306ba1b549b490c083b1ccd1b58e38"
+  },
+  "configuration_sha256": "ff9d8203e4cc011810d16953e343bcdf93faa4962abc906b75b0f170f240d5c5",
+  "configuration_file": "/workspaces/string-search-project/configs/repetitive_experiment.json",
+  "configuration_file_sha256": "5213e8bb1b4101c0dc18770fd777573a5349cf32277e874ec8aceed6d80c322f",
+  "provenance_captured_at_utc": "2026-12-08T01:43:29.004013+00:00",
+  "repetitions": 20,
+  "warmups": 3,
+  "data_seed": 2026,
+  "input_seeds": [],
+  "input_seed_policy": "data_seed plus case index, for legacy configurations",
+  "order_seed": 2026,
+  "gc_policy": "Garbage collection disabled during all warmup and timing calls, then restored to its prior state; the same policy applies to all algorithms.",
+  "timer": {
+    "function": "time.perf_counter_ns",
+    "unit": "ns",
+    "resolution_seconds": 1e-09,
+    "implementation": "clock_gettime(CLOCK_MONOTONIC)"
+  },
+  "input_case_count": 12,
+  "raw_measurement_row_count": 720,
+  "count_measurement_row_count": 36,
+  "configuration": {
+    "name": "repetitive_stage_A",
+    "purpose": "day_8_repetitive_string_and_worst_case_experiments",
+    "data_seed": 2026,
+    "order_seed": 2026,
+    "warmups": 3,
+    "repetitions": 20,
+    "algorithms": [
+      "naive",
+      "kmp",
+      {
+        "name": "boyer_moore",
+        "mode": "both",
+        "experiment_mode": "default"
+      }
+    ],
+    "cases": {
+      "text_lengths": [
+        1000
+      ],
+      "pattern_lengths": [
+        5,
+        10,
+        50,
+        100
+      ],
+      "alphabet_sizes": [
+        2
+      ],
+      "input_cases": [
+        {
+          "input_type": "repeated_full_match",
+          "pattern_present": true
+        },
+        {
+          "input_type": "repeated_last_character_mismatch",
+          "pattern_present": false
+        },
+        {
+          "input_type": "periodic",
+          "pattern_present": true
+        }
+      ]
+    },
+    "bm_rule_experiment": {
+      "name": "repetitive_bm_rules",
+      "purpose": "day_8_boyer_moore_shift_rule_comparison",
+      "data_seed": 20261208,
+      "order_seed": 2026,
+      "warmups": 3,
+      "repetitions": 20,
+      "algorithms": [
+        {
+          "name": "boyer_moore",
+          "mode": "bad_character_only",
+          "experiment_mode": "default"
+        },
+        {
+          "name": "boyer_moore",
+          "mode": "good_suffix_only",
+          "experiment_mode": "default"
+        },
+        {
+          "name": "boyer_moore",
+          "mode": "both",
+          "experiment_mode": "default"
+        },
+        {
+          "name": "boyer_moore",
+          "mode": "bad_character_only",
+          "experiment_mode": "controlled"
+        },
+        {
+          "name": "boyer_moore",
+          "mode": "good_suffix_only",
+          "experiment_mode": "controlled"
+        },
+        {
+          "name": "boyer_moore",
+          "mode": "both",
+          "experiment_mode": "controlled"
+        }
+      ],
+      "cases": {
+        "text_lengths": [
+          10000
+        ],
+        "pattern_lengths": [
+          10,
+          50
+        ],
+        "alphabet_sizes": [
+          4,
+          26
+        ],
+        "input_cases": [
+          {
+            "input_type": "random",
+            "pattern_present": true,
+            "absence_mode": "observed",
+            "seed": 20261208
+          },
+          {
+            "input_type": "random",
+            "pattern_present": false,
+            "absence_mode": "observed",
+            "seed": 20261209
+          },
+          {
+            "input_type": "repeated_full_match",
+            "pattern_present": true,
+            "alphabet_sizes": [
+              2
+            ]
+          },
+          {
+            "input_type": "repeated_last_character_mismatch",
+            "pattern_present": false,
+            "alphabet_sizes": [
+              2
+            ]
+          },
+          {
+            "input_type": "periodic",
+            "pattern_present": true,
+            "alphabet_sizes": [
+              2
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

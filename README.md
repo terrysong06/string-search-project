@@ -46,7 +46,7 @@ docs/         연구 계획 및 개발 기록
 - Boyer-Moore에는 완전 일치 뒤 이동 차이를 통제하는 `experiment_mode="controlled"` 옵션도 있습니다. 이때 세 규칙 모드 모두 일치 후 1칸 이동하며, 불일치 뒤 규칙별 이동은 그대로 유지됩니다. 기존 기본 동작은 `experiment_mode="default"`이며, 통제 실험은 기본 성능 비교를 대체하지 않습니다.
 - 세 알고리즘의 일반 함수는 모두 위치 리스트를 반환하지만 계측 API와 전처리 재사용 방식은 다릅니다. Naive는 검색 함수와 비교 계측 함수가 있고 재사용 전처리가 없습니다. KMP는 LPS를 별도로 생성·재사용할 수 있고 계측 API는 전처리·검색 비교 횟수를 따로 반환합니다. Boyer-Moore는 두 불변 테이블을 함께 재사용하며, 계측 API는 비교·이동 통계를 반환합니다. 상세 호출 계약은 [알고리즘 문서](docs/ALGORITHMS.md)를 참고하세요.
 - 위치는 Python 문자열의 Unicode 코드 포인트 인덱스입니다. 입력을 정규화하지 않으므로 조합형·분해형 문자는 서로 다른 코드 포인트 시퀀스로 처리됩니다.
-- Naive Search, KMP 및 Boyer-Moore의 정확성 검증과 DAY 6 측정 프레임워크 파일럿을 완료했습니다. 파일럿은 절차·환경 검증이며 본격적인 대규모 성능 비교는 아직 시작하지 않았습니다.
+- Naive Search, KMP 및 Boyer-Moore의 정확성 검증을 완료하고 DAY 6 벤치마크 파일럿, DAY 7 길이 실험 및 DAY 8 반복 문자열 실험을 수행했습니다. 파일럿과 본 실험의 범위 및 미실행 조건은 각 실험 기록을 참고하세요.
 
 일반 정확성 테스트와 장시간 스트레스 테스트는 저장소 루트에서 분리해 실행합니다.
 
@@ -83,6 +83,21 @@ python3 -m experiments.analyze_lengths results/length_stage_A/length_stage_A_* r
 
 실행 시에는 앞 stage의 파일과 시간·행 수를 확인한 뒤 다음 stage로 진행합니다. 존재 패턴은 고정 시드 텍스트의 부분 문자열에서 선택하고, 부재 패턴은 같은 26문자 알파벳에서 조건부 추출해 독립 슬라이싱 기준으로 확인합니다. 두 존재 조건, 모든 패턴 길이와 세 알고리즘이 같은 `(n, seed)` 텍스트를 공유하며 텍스트는 삽입 등으로 변경하지 않습니다. 재현 명령, 결과 디렉터리와 분석 제한은 [DAY 7 길이 실험 기록](docs/LENGTH_EXPERIMENTS.md)에 있습니다.
 
+## DAY 8 반복 문자열 및 최악 조건 실험
+
+DAY 8은 `A^n/A^m`, 마지막 문자만 다른 패턴, `ABAB...` 주기 입력에서 Naive Search, KMP, Boyer-Moore Both를 비교했습니다. Stage A–C의 36조건과 Stage D의 `m=5,10` 6조건, 총 42/48조건을 실제 완료했습니다. Stage D의 `m=50,100` 여섯 조건은 측정 비용을 검토한 뒤 미실행으로 남겼으며 이론값으로 결과를 대체하지 않았습니다. 완료 실험은 3회 워밍업, 20회 시간 반복, 별도 비교 계측을 사용했고, main 입력은 결정적으로 생성해 시드별 중복 입력을 만들지 않았습니다.
+
+총 2,520개 시간 행, 126개 계측 행, 378개 요약 행을 stage별 원본과 함께 보존했습니다. 별도 Boyer-Moore 규칙 실험은 14개 입력에서 기본/controlled를 분리해 실행했습니다. 이론 대 실측 비교, 실행시간, DAY 7 비교, 한계 및 모든 결과 경로는 [DAY 8 반복 문자열 실험 기록](docs/REPETITIVE_EXPERIMENTS.md)에서 확인할 수 있습니다.
+
+```sh
+python3 -m experiments.run_repetitive_stage --stage A
+python3 -m experiments.run_repetitive_stage --stage B
+python3 -m experiments.run_repetitive_stage --stage C
+python3 -m experiments.run_repetitive_stage --stage rules
+```
+
+Stage D 전체는 최대 약 1억 비교/검색을 포함하므로 실행 전 비용을 검토해야 합니다. 본 실행에서 완료한 Stage D는 `m=5,10`으로 제한한 부분 실험이며, 재현 설정과 결과는 보고서에 기록되어 있습니다. 측정 코드는 사전 커밋 `f6ae4229d5fa94f30d468535fdeafa881532ca68`에서 고정했습니다. 이후 분석기 감사 수정은 원본 측정을 바꾸지 않았습니다.
+
 ## 실행 계획
 
 1. Naive Search, KMP, Bad Character 및 Good Suffix 규칙을 모두 사용하는 Boyer-Moore를 구현하고 테스트합니다.
@@ -99,3 +114,4 @@ python3 -m experiments.analyze_lengths results/length_stage_A/length_stage_A_* r
 - [AI 활용 기록](docs/AI_USAGE.md)
 - [정확성 검증 기록](docs/VALIDATION.md)
 - [벤치마크 프로토콜](docs/BENCHMARK_PROTOCOL.md)
+- [DAY 8 반복 문자열 실험](docs/REPETITIVE_EXPERIMENTS.md)

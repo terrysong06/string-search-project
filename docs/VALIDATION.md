@@ -95,3 +95,19 @@ API는 공개 변경 없이 유지했다. Naive는 전처리 없이 검색하며
 - 대규모 실행은 기록된 대표 조합만 대상으로 한다. 명시된 미실행 조건의 정확성이나 성능을 주장하지 않는다.
 - 이 날은 정확성 및 비교 횟수 검증만 했다. 실행시간 벤치마크, 메모리 측정, DAY 6 성능 실험은 수행하지 않았다.
 - Python 3.14.2 환경에서 실행했다. 다른 Python 버전/플랫폼의 실행 결과는 이 기록에 포함되지 않는다.
+
+## DAY 8 반복 입력 및 이론값 검증
+
+DAY 8 실험에서는 independent slicing oracle과 모든 알고리즘의 위치 결과·실제 일치 수를 대조했다. 입력 hash를 저장한 뒤 설정으로 다시 생성해 SHA-256을 비교했으며 Boyer-Moore 규칙 실험에서는 14개 입력 각각의 같은 텍스트/패턴 hash가 기본·controlled 6모드 전체에서 동일함을 확인했다. 무작위 부재 규칙 입력은 외부 문자를 쓰지 않고 동일 알파벳 안에서 부재를 확인했다.
+
+본 실험 42개 완료 조건 모두 3회 워밍업 후 20회 측정했다. Stage A–C는 36개, Stage D 부분 실행은 6개이며 Stage D `m=50,100`의 6개 미실행 조건은 [DAY 8 실험 기록](REPETITIVE_EXPERIMENTS.md)에 각각 기재했다. 완료 데이터는 시간 2,520행, 별도 계측 126행, 요약 378행이다. 전체 48조건 목표의 2,880/144/432행과 구분한다.
+
+`theory_comparison.csv`의 126개 비교 계측행은 반복 완전 일치, 마지막 문자 불일치, `ABAB...` 주기 입력의 독립 수식과 모두 일치했다. 관측 discrepancy는 0이다. 전처리 비교는 검색 비교와 별도 기록했다. main 및 BM 규칙 실험의 summary 통계를 각 raw CSV에서 재계산했고, summary는 각각 378행과 252행 모두 일치했다. 측정 소스/config provenance hash 및 deterministic/seeded 입력 hash 재생도 최종 analysis snapshot에서 검증됐다.
+
+main 42개 조건의 입력은 결정식으로 재구성하고 독립 slicing oracle을 다시 적용해 텍스트/패턴 hash 및 match count를 확인했다. BM 규칙 입력 14개도 metadata 설정과 seed로 재생해 hash·match count를 검증했다. 원본 source hash 10개씩은 측정 커밋 `f6ae4229d5fa94f30d468535fdeafa881532ca68`에서 `git show`로 읽은 바이트와 대조했고 설정 파일 hash도 metadata 값과 일치했다. 측정 후 수정된 분석기 파일의 현재 hash는 측정 당시 hash와 구분해 분석기에서 commit blob 검증으로 처리한다.
+
+반복 주기 입력은 홀수/짝수 `m` 각각에서 독립식 `k=ceil((n-m+1)/2)`를 적용했다. 모든 실제 `n`은 짝수여서 홀수 `m`은 `N=n-m+1` 짝수, 짝수 `m`은 `N` 홀수이며 counts의 실제 match count와 일치했다. BM Both의 주기 일치 후 shift는 두 parity 모두 2였으며 완료 이동 수/총 이동 거리는 `k`/`2k`였다. 원본 이론 비교 계측 126행 discrepancy는 0이다.
+
+원본 raw에서 요약 통계도 독립 재계산했다. main 378행과 BM rule 252행에 대해 평균, 중앙값, 표본 표준편차, type-7 Q1/Q3, IQR, CV 및 speedup의 모든 필드가 원본 summary와 일치했다. Stage A–C 각각 12조건, Stage D `m=5,10` 6조건만 완료했으며 `n=1,000,000,m=50/100`의 여섯 조건은 미실행이다. GitHub 이슈 #8의 네 완료 조건은 재현 가능한 입력 규칙, independent reference 정답 일치, 비교·시간 반복 데이터와 통계 저장, 이론/실측 분리 문서화이며 48조건 전부 실행을 요구하지 않는다. 미실행 조건은 완료로 표시하지 않는다.
+
+실험 구현 테스트에는 반복 입력 생성, 작은 입력에서 이론 비교 수와 계측 비교 수의 일치, BM 기본·controlled 분석 분리 및 stage summary의 행 순서 독립 재계산 사례를 추가했다. 마지막 fixture 수정 뒤 `python3 -m unittest discover -s tests -v`는 63개 중 62개 통과, 기존 장시간 stress test 1개는 기본 설정대로 skip됐다. `python3 -m compileall -q src experiments tests`, `git diff --check`, `git diff --cached --check` 및 README/docs 상대 링크 검사도 통과했다. 기존 stress test를 삭제하거나 약화하지 않았으며 본 작업에서 stress test는 별도 실행하지 않았다.

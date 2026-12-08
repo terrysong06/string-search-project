@@ -28,6 +28,7 @@ from experiments.analyze_lengths import (
 from experiments.analyze_repetitive import (
     build_bm_rule_comparison,
     theoretical_search_comparisons,
+    _validate_summaries,
 )
 from experiments.benchmark_stats import summarize_raw_rows, summarize_values
 from experiments.datasets import (
@@ -738,6 +739,32 @@ class BenchmarkExecutionTests(unittest.TestCase):
 
 
 class RepetitiveAnalysisTests(unittest.TestCase):
+    def test_summary_audit_uses_keys_not_stage_concatenation_order(self):
+        raw = [
+            {
+                "case_id": "stage-a",
+                "algorithm": "naive",
+                "preprocessing_ns": "0",
+                "search_ns": "10",
+                "end_to_end_ns": "10",
+            },
+            {
+                "case_id": "stage-b",
+                "algorithm": "naive",
+                "preprocessing_ns": "0",
+                "search_ns": "20",
+                "end_to_end_ns": "20",
+            },
+        ]
+        saved = [
+            {
+                key: "" if value is None else str(value)
+                for key, value in row.items()
+            }
+            for row in summarize_raw_rows(raw)
+        ]
+        self.assertTrue(_validate_summaries(raw, list(reversed(saved))))
+
     def test_theoretical_comparison_formulas_match_small_constructed_inputs(self):
         from src.boyer_moore import boyer_moore_search_with_stats
         from src.kmp import kmp_search_with_comparisons

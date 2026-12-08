@@ -198,3 +198,13 @@ CV는 표본 표준편차 / 평균이다. 이 변동만으로 원인을 특정�
 각 stage의 `results/length_stage_<A-D>/` 아래에는 새 고유 실행 폴더와 `raw.csv`, `counts.csv`, `summary.csv`, `metadata.json`, `cases.json`이 생성된다. 목표 완료 시 총 시간 행은 5,760, 계측 행은 288, summary 행은 864다. 각 단계별 기대치는 각각 1,440 / 72 / 216행이다. 분석 코드는 행 수, 워밍업 제외, seed·해시 재생성, 독립 일치 수, 동일 텍스트, 모든 알고리즘 입력 공유, 요약 재계산, 측정 소스와 설정 해시를 검증하며 실패를 숨기지 않는다. 분석 결과에는 seed별 요약, 통합 결과, 선택 지도, 텍스트/패턴 스케일링과 CV/IQR 변동성 플래그가 포함된다. 결과 해석과 단계별 상태는 [DAY 7 길이 실험 기록](LENGTH_EXPERIMENTS.md)을 참고한다.
 
 2026-12-07 실제 실행은 네 단계 모두 완료했다. 단계별 실측 행 수는 목표와 정확히 일치했고, 최종 analyzer 검증 파일은 [`results/length_analysis_20261207T021305Z_7cad6766/validation.json`](../results/length_analysis_20261207T021305Z_7cad6766/validation.json)에 있다. 측정 metadata의 8개 소스 해시는 사전 커밋 `51ff255`의 각 소스 해시와 모두 일치한다. 분석기는 측정 이후 시드 CV 정의, paired speedup과 통합 중앙값 비율, 정확한 동률 표기를 추가 수정했으며 측정 시 분석기 해시와 현재 분석기 SHA를 분리해 기록한다. 시드 간 CV는 표본 표준편차/세 시드 중앙값의 산술평균이다. 상세 결과와 snapshot 간 차이는 [DAY 7 길이 실험 기록](LENGTH_EXPERIMENTS.md)에 기재했다.
+
+## DAY 8 반복 문자열 실험
+
+DAY 8은 본 프로토콜의 시간/계측 분리, 타이머 구간, 독립 결과 검증, 3회 워밍업·20회 측정, type-7 요약 통계 및 provenance 기록을 유지했다. main matrix는 4개 `n` × 4개 `m` × 3개 deterministic input type = 48조건이며, 각 완료 조건은 Naive/KMP/Boyer-Moore Both를 사용한다. 결정적 입력은 여러 random seed로 복제하지 않는다. 실제 Stage A–C는 36조건, Stage D는 `m=5,10`의 6조건만 수행했다. 나머지 Stage D 여섯 조건은 측정하지 않았고, 더 긴 반복 입력에서 Naive/BM 검색 비교가 약 1억이 될 수 있어 비용 확인 후 미실행으로 남겼다. 상세한 실행시간, 이론식 및 결과 경로는 [DAY 8 실험 기록](REPETITIVE_EXPERIMENTS.md)에 있다.
+
+별도 Boyer-Moore 규칙 실험은 알파벳 4/26 random present/absent와 세 반복 유형을 사용했다. Random 부재는 같은 알파벳에서 실제 미존재를 확인하고, 입력 시드 20261208/20261209와 텍스트/패턴 SHA-256을 남겼다. 동일 입력에서 Bad Character Only, Good Suffix Only, Both를 기본/controlled 각각 실행했다. controlled의 완전 일치 후 이동은 모두 1이며, 해당 결과는 표준 Boyer-Moore 성능과 별도로 보고한다. 기존 구현이 두 전처리 테이블을 모든 규칙 모드에서 생성하므로 이 비교는 개별 전처리 비용 분석이 아니다.
+
+DAY 8의 metadata `input_seed_policy`는 기존 공통 필드 문구를 유지해 “data_seed plus case index”로 표시한다. main 입력은 난수를 사용하지 않는 명시적 반복 생성이고, BM random 입력은 case 설정에 직접 지정한 seed를 사용한다. 실제 `cases.json`의 입력 seed/해시 재생과 `metadata.configuration`을 기준으로 해석하며 generic 정책 문구를 deterministic main 입력에 대한 난수 사용 증거로 해석하지 않는다.
+
+DAY 8 결과를 최종 반영하기 전 원본 CSV를 읽는 별도 감사 스크립트로 raw 요약을 다시 계산했다. 평균·중앙값·표본 표준편차·type-7 Q1/Q3·IQR·CV 및 Naive speedup이 main 378개와 규칙 실험 252개 summary 행 모두에서 일치했고, 모든 시간 그룹의 iteration은 1–20이며 warmup 3회는 raw에 없다. 계측 126행의 이론 비교 수 discrepancy는 0이었다. 반복 주기 pattern 길이가 홀수/짝수일 때 `N=n-m+1`의 parity에 따라 match count가 달라지는 점과 BM의 규칙별 완전 일치 이동은 [DAY 8 보고서](REPETITIVE_EXPERIMENTS.md)에 설명한다.
