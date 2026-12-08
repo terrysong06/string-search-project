@@ -205,9 +205,9 @@ def generate_case(
         requested = False if pattern_present is None else pattern_present
         absence_guarantee = "last_character_differs_from_repeated_text"
     elif generation_input_type == "periodic":
-        cycle = alphabet[: min(3, len(alphabet))]
-        text = "".join(cycle[index % len(cycle)] for index in range(text_length))
-        pattern = "".join(cycle[index % len(cycle)] for index in range(pattern_length))
+        cycle = "AB"
+        text = (cycle * ((text_length + 1) // 2))[:text_length]
+        pattern = (cycle * ((pattern_length + 1) // 2))[:pattern_length]
         requested = pattern_present
         absence_guarantee = "periodic_substring_or_requested_injection"
     else:

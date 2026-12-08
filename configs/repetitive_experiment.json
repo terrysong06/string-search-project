@@ -1,0 +1,110 @@
+{
+  "name": "repetitive_stage",
+  "purpose": "day_8_repetitive_string_and_worst_case_experiments",
+  "data_seed": 2026,
+  "order_seed": 2026,
+  "warmups": 3,
+  "repetitions": 20,
+  "algorithms": [
+    "naive",
+    "kmp",
+    {
+      "name": "boyer_moore",
+      "mode": "both",
+      "experiment_mode": "default"
+    }
+  ],
+  "cases": {
+    "text_lengths": [1000, 10000, 100000, 1000000],
+    "pattern_lengths": [5, 10, 50, 100],
+    "alphabet_sizes": [2],
+    "input_cases": [
+      {
+        "input_type": "repeated_full_match",
+        "pattern_present": true
+      },
+      {
+        "input_type": "repeated_last_character_mismatch",
+        "pattern_present": false
+      },
+      {
+        "input_type": "periodic",
+        "pattern_present": true
+      }
+    ]
+  },
+  "bm_rule_experiment": {
+    "name": "repetitive_bm_rules",
+    "purpose": "day_8_boyer_moore_shift_rule_comparison",
+    "data_seed": 20261208,
+    "order_seed": 2026,
+    "warmups": 3,
+    "repetitions": 20,
+    "algorithms": [
+      {
+        "name": "boyer_moore",
+        "mode": "bad_character_only",
+        "experiment_mode": "default"
+      },
+      {
+        "name": "boyer_moore",
+        "mode": "good_suffix_only",
+        "experiment_mode": "default"
+      },
+      {
+        "name": "boyer_moore",
+        "mode": "both",
+        "experiment_mode": "default"
+      },
+      {
+        "name": "boyer_moore",
+        "mode": "bad_character_only",
+        "experiment_mode": "controlled"
+      },
+      {
+        "name": "boyer_moore",
+        "mode": "good_suffix_only",
+        "experiment_mode": "controlled"
+      },
+      {
+        "name": "boyer_moore",
+        "mode": "both",
+        "experiment_mode": "controlled"
+      }
+    ],
+    "cases": {
+      "text_lengths": [10000],
+      "pattern_lengths": [10, 50],
+      "alphabet_sizes": [4, 26],
+      "input_cases": [
+        {
+          "input_type": "random",
+          "pattern_present": true,
+          "absence_mode": "observed",
+          "seed": 20261208
+        },
+        {
+          "input_type": "random",
+          "pattern_present": false,
+          "absence_mode": "observed",
+          "seed": 20261209
+        },
+        {
+          "input_type": "repeated_full_match",
+          "pattern_present": true,
+          "alphabet_sizes": [2]
+        },
+        {
+          "input_type": "repeated_last_character_mismatch",
+          "pattern_present": false,
+          "alphabet_sizes": [2]
+        },
+        {
+          "input_type": "periodic",
+          "pattern_present": true,
+          "alphabet_sizes": [2]
+        }
+      ]
+    }
+  }
+}

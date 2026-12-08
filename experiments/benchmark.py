@@ -24,6 +24,7 @@ from experiments.benchmark_stats import summarize_raw_rows
 from experiments.datasets import (
     ALPHABET_SIZES,
     DatasetCase,
+    INPUT_TYPES,
     generate_case,
     generate_length_case,
     independent_positions,
@@ -431,7 +432,9 @@ def _provenance_metadata(
         "experiments/datasets.py",
         "experiments/benchmark_stats.py",
         "experiments/analyze_lengths.py",
+        "experiments/analyze_repetitive.py",
         "experiments/run_length_stage.py",
+        "experiments/run_repetitive_stage.py",
         "src/naive.py",
         "src/kmp.py",
         "src/boyer_moore.py",
@@ -471,16 +474,66 @@ def _expand_cases(config: dict[str, object]) -> list[DatasetCase]:
     text_lengths = matrix["text_lengths"]
     pattern_lengths = matrix["pattern_lengths"]
     alphabet_sizes = matrix["alphabet_sizes"]
-    presences = matrix["pattern_present"]
-    if not all(
-        isinstance(values, list)
-        for values in (text_lengths, pattern_lengths, alphabet_sizes, presences)
-    ):
+    input_case_specs = matrix.get("input_cases")
+    presences = matrix.get("pattern_present")
+    if not all(isinstance(values, list) for values in (text_lengths, pattern_lengths, alphabet_sizes)):
         raise ValueError("case matrix axes must be lists")
     if any(size not in ALPHABET_SIZES for size in alphabet_sizes):
         raise ValueError(f"alphabet_sizes must use supported sizes {ALPHABET_SIZES}")
-    if any(not isinstance(presence, bool) for presence in presences):
-        raise ValueError("pattern_present case values must be booleans")
+    if input_case_specs is None:
+        if not isinstance(presences, list):
+            raise ValueError("pattern_present case values must be a list")
+        if any(not isinstance(presence, bool) for presence in presences):
+            raise ValueError("pattern_present case values must be booleans")
+        case_specs = [
+            {
+                "input_type": config.get("input_type", "random"),
+                "pattern_present": presence,
+                "absence_mode": config.get("absence_mode", "guaranteed"),
+                "seed": None,
+                "alphabet_sizes": alphabet_sizes,
+            }
+            for presence in presences
+        ]
+    else:
+        if not isinstance(input_case_specs, list) or not input_case_specs:
+            raise ValueError("input_cases must be a non-empty list")
+        if presences is not None:
+            raise ValueError("input_cases cannot be combined with pattern_present")
+        case_specs = []
+        for item in input_case_specs:
+            if not isinstance(item, dict):
+                raise ValueError("each input_case must be an object")
+            input_type = item.get("input_type")
+            presence = item.get("pattern_present")
+            absence_mode = item.get("absence_mode", config.get("absence_mode", "guaranteed"))
+            seed = item.get("seed")
+            selected_alphabet_sizes = item.get("alphabet_sizes", alphabet_sizes)
+            if input_type not in INPUT_TYPES:
+                raise ValueError(f"input_type must be one of {INPUT_TYPES}")
+            if not isinstance(presence, bool):
+                raise ValueError("input_case pattern_present must be a boolean")
+            if absence_mode not in ("guaranteed", "observed"):
+                raise ValueError("input_case absence_mode must be guaranteed or observed")
+            if seed is not None and (
+                not isinstance(seed, int) or isinstance(seed, bool)
+            ):
+                raise ValueError("input_case seed must be an integer")
+            if (
+                not isinstance(selected_alphabet_sizes, list)
+                or not selected_alphabet_sizes
+                or any(size not in ALPHABET_SIZES for size in selected_alphabet_sizes)
+            ):
+                raise ValueError(f"input_case alphabet_sizes must use {ALPHABET_SIZES}")
+            case_specs.append(
+                {
+                    "input_type": input_type,
+                    "pattern_present": presence,
+                    "absence_mode": absence_mode,
+                    "seed": seed,
+                    "alphabet_sizes": selected_alphabet_sizes,
+                }
+            )
     insertion_position = config.get("insertion_position", "random")
     if isinstance(insertion_position, bool) or not isinstance(
         insertion_position, (str, int)
@@ -493,9 +546,13 @@ def _expand_cases(config: dict[str, object]) -> list[DatasetCase]:
         or len(set(input_seeds)) != len(input_seeds)
     ):
         raise ValueError("input_seeds must be a list of unique integers")
+    if input_case_specs is not None and input_seeds is not None:
+        raise ValueError("input_cases cannot be combined with multiple input_seeds")
     input_mode = config.get("input_mode", "independent_cases")
     if input_mode not in ("independent_cases", "shared_text_length"):
         raise ValueError("unsupported input_mode")
+    if input_case_specs is not None and input_mode != "independent_cases":
+        raise ValueError("input_cases require input_mode='independent_cases'")
     if input_mode == "shared_text_length" and input_seeds is None:
         raise ValueError("shared_text_length requires explicit input_seeds")
     if input_mode != "shared_text_length" and input_seeds is not None:
@@ -505,33 +562,39 @@ def _expand_cases(config: dict[str, object]) -> list[DatasetCase]:
         seeds: Sequence[int] = [base_seed]
     else:
         seeds = input_seeds
-    input_type = str(config.get("input_type", "random"))
-    absence_mode = str(config.get("absence_mode", "guaranteed"))
     cases = []
     index = 0
     for text_length in text_lengths:
         for pattern_length in pattern_lengths:
-            for alphabet_size in alphabet_sizes:
-                for presence in presences:
+            for case_spec in case_specs:
+                for alphabet_size in case_spec["alphabet_sizes"]:
                     for seed in seeds:
+                        if case_spec["seed"] is not None:
+                            case_seed = int(case_spec["seed"])
+                        elif input_case_specs is not None:
+                            case_seed = base_seed
+                        else:
+                            case_seed = seed
                         if input_mode == "shared_text_length":
                             case = generate_length_case(
                                 text_length=int(text_length),
                                 pattern_length=int(pattern_length),
                                 alphabet_size=int(alphabet_size),
-                                seed=seed,
-                                pattern_present=presence,
+                                seed=case_seed,
+                                pattern_present=bool(case_spec["pattern_present"]),
                             )
                         else:
                             case = generate_case(
                                 text_length=int(text_length),
                                 pattern_length=int(pattern_length),
                                 alphabet_size=int(alphabet_size),
-                                seed=base_seed + index,
-                                pattern_present=presence,
+                                seed=case_seed
+                                if input_case_specs is not None
+                                else base_seed + index,
+                                pattern_present=bool(case_spec["pattern_present"]),
                                 insertion_position=insertion_position,
-                                input_type=input_type,
-                                absence_mode=absence_mode,
+                                input_type=str(case_spec["input_type"]),
+                                absence_mode=str(case_spec["absence_mode"]),
                             )
                         cases.append(case)
                         index += 1

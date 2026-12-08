@@ -25,6 +25,10 @@ from experiments.analyze_lengths import (
     _slope,
     _winner_label,
 )
+from experiments.analyze_repetitive import (
+    build_bm_rule_comparison,
+    theoretical_search_comparisons,
+)
 from experiments.benchmark_stats import summarize_raw_rows, summarize_values
 from experiments.datasets import (
     generate_case,
@@ -158,6 +162,8 @@ class DatasetTests(unittest.TestCase):
         self.assertEqual(exact.match_count, 9)
         self.assertEqual(mismatch.match_count, 0)
         self.assertGreater(periodic.match_count, 0)
+        self.assertEqual(periodic.text, "ABABABABABAB")
+        self.assertEqual(periodic.pattern, "ABAB")
 
     def test_length_case_shares_text_and_samples_absence_with_same_alphabet(self):
         parameters = dict(
@@ -576,7 +582,9 @@ class BenchmarkExecutionTests(unittest.TestCase):
                     "experiments/datasets.py",
                     "experiments/benchmark_stats.py",
                     "experiments/analyze_lengths.py",
+                    "experiments/analyze_repetitive.py",
                     "experiments/run_length_stage.py",
+                    "experiments/run_repetitive_stage.py",
                     "src/naive.py",
                     "src/kmp.py",
                     "src/boyer_moore.py",
@@ -660,6 +668,159 @@ class BenchmarkExecutionTests(unittest.TestCase):
                 for case in absent
             )
         )
+
+    def test_repetitive_experiment_expands_deterministic_48_cases(self):
+        config_path = Path(__file__).parents[1] / "configs" / "repetitive_experiment.json"
+        config = json.loads(config_path.read_text(encoding="utf-8"))
+        cases = _expand_cases(config)
+        self.assertEqual(len(cases), 48)
+        self.assertEqual(
+            {case.input_type for case in cases},
+            {
+                "repeated_full_match",
+                "repeated_last_character_mismatch",
+                "periodic",
+            },
+        )
+        self.assertEqual({case.seed for case in cases}, {2026})
+        for case in cases:
+            if case.input_type == "repeated_full_match":
+                self.assertEqual(case.text, "A" * case.text_length)
+                self.assertEqual(case.pattern, "A" * case.pattern_length)
+                self.assertEqual(case.match_count, case.text_length - case.pattern_length + 1)
+            elif case.input_type == "repeated_last_character_mismatch":
+                self.assertEqual(case.text, "A" * case.text_length)
+                self.assertEqual(
+                    case.pattern,
+                    "A" * (case.pattern_length - 1) + "B",
+                )
+                self.assertEqual(case.match_count, 0)
+            else:
+                self.assertEqual(
+                    case.text,
+                    ("AB" * ((case.text_length + 1) // 2))[: case.text_length],
+                )
+                self.assertEqual(
+                    case.pattern,
+                    ("AB" * ((case.pattern_length + 1) // 2))[: case.pattern_length],
+                )
+
+    def test_boyer_moore_rule_case_definitions_expand_to_fourteen_inputs(self):
+        config_path = Path(__file__).parents[1] / "configs" / "repetitive_experiment.json"
+        config = json.loads(config_path.read_text(encoding="utf-8"))["bm_rule_experiment"]
+        cases = _expand_cases(config)
+        self.assertEqual(len(cases), 14)
+        self.assertEqual(
+            sum(
+                case.input_type in ("random", "random_absent_same_alphabet")
+                for case in cases
+            ),
+            8,
+        )
+        self.assertEqual(
+            sum(
+                case.input_type
+                in (
+                    "repeated_full_match",
+                    "repeated_last_character_mismatch",
+                    "periodic",
+                )
+                for case in cases
+            ),
+            6,
+        )
+        self.assertTrue(
+            all(
+                case.actual_pattern_present == case.requested_pattern_present
+                for case in cases
+            )
+        )
+
+
+class RepetitiveAnalysisTests(unittest.TestCase):
+    def test_theoretical_comparison_formulas_match_small_constructed_inputs(self):
+        from src.boyer_moore import boyer_moore_search_with_stats
+        from src.kmp import kmp_search_with_comparisons
+        from src.naive import naive_search_with_comparisons
+
+        for n in range(2, 9):
+            for m in range(2, n + 1):
+                cases = (
+                    ("repeated_full_match", "A" * n, "A" * m),
+                    ("repeated_last_character_mismatch", "A" * n, "A" * (m - 1) + "B"),
+                    (
+                        "periodic",
+                        ("AB" * ((n + 1) // 2))[:n],
+                        ("AB" * ((m + 1) // 2))[:m],
+                    ),
+                )
+                for input_type, text, pattern in cases:
+                    _, naive_comparisons = naive_search_with_comparisons(text, pattern)
+                    _, _, kmp_comparisons = kmp_search_with_comparisons(text, pattern)
+                    _, bm_stats = boyer_moore_search_with_stats(text, pattern)
+                    measured = {
+                        "naive": naive_comparisons,
+                        "kmp": kmp_comparisons,
+                        "boyer_moore_both": bm_stats.search_comparisons,
+                    }
+                    for algorithm, count in measured.items():
+                        self.assertEqual(
+                            theoretical_search_comparisons(
+                                input_type, algorithm, n, m
+                            ),
+                            count,
+                            (input_type, algorithm, n, m),
+                        )
+
+    def test_boyer_moore_rule_comparison_keeps_experiment_modes_separate(self):
+        case = generate_case(
+            text_length=12,
+            pattern_length=4,
+            alphabet_size=2,
+            seed=2026,
+            pattern_present=True,
+            input_type="periodic",
+        )
+        cases = [case.metadata()]
+        counts = []
+        raw = []
+        for mode in ("bad_character_only", "good_suffix_only", "both"):
+            for experiment_mode in ("default", "controlled"):
+                algorithm = f"boyer_moore_{mode}"
+                if experiment_mode == "controlled":
+                    algorithm += "_controlled"
+                counts.append(
+                    {
+                        "case_id": case.case_id,
+                        "algorithm": algorithm,
+                        "mode": mode,
+                        "experiment_mode": experiment_mode,
+                        "preprocessing_comparisons": "3",
+                        "search_comparisons": "8",
+                        "pattern_shifts": "4",
+                        "total_shift_distance": "8",
+                        "average_shift_distance": "2.0",
+                        "match_count": str(case.match_count),
+                        "instrumented_result_verified": "True",
+                    }
+                )
+                for value in (100, 120):
+                    raw.append(
+                        {
+                            "case_id": case.case_id,
+                            "algorithm": algorithm,
+                            "search_ns": str(value),
+                        }
+                    )
+        rows = build_bm_rule_comparison(cases, counts, raw)
+        self.assertEqual(len(rows), 6)
+        self.assertEqual(
+            {row["experiment_mode"] for row in rows},
+            {"default", "controlled"},
+        )
+        self.assertEqual({row["text_sha256"] for row in rows}, {case.text_sha256})
+        self.assertEqual({row["pattern_sha256"] for row in rows}, {case.pattern_sha256})
+        self.assertTrue(all(row["search_median_ns"] == 110.0 for row in rows))
 
 
 if __name__ == "__main__":
