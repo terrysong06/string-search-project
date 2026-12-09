@@ -98,6 +98,18 @@ python3 -m experiments.run_repetitive_stage --stage rules
 
 Stage D 전체는 최대 약 1억 비교/검색을 포함하므로 실행 전 비용을 검토해야 합니다. 본 실행에서 완료한 Stage D는 `m=5,10`으로 제한한 부분 실험이며, 재현 설정과 결과는 보고서에 기록되어 있습니다. 측정 코드는 사전 커밋 `f6ae4229d5fa94f30d468535fdeafa881532ca68`에서 고정했습니다. 이후 분석기 감사 수정은 원본 측정을 바꾸지 않았습니다.
 
+## DAY 9 실제 영문 텍스트 및 모의 DNA
+
+Project Gutenberg의 *Frankenstein; or, The Modern Prometheus*와 seed 42의 균등 무작위 DNA, `ACGT` 주기 모의 DNA에서 36조건을 완료했다. 각 조건은 3회 워밍업 후 20회 측정했다. 총 시간 원본 2,160행, 계측 108행, 요약 324행이며, 출처·전처리·SHA-256·주요 결과와 한계는 [DAY 9 실험 기록](docs/REAL_WORLD_EXPERIMENTS.md)에 있다.
+
+```sh
+python3 -m experiments.run_real_world_stage \
+  --config configs/real_world_experiment.json \
+  --output-root results/real_world_datasets
+```
+
+측정 결과는 [`results/real_world_datasets/day9_real_world_datasets_20261209T004437Z_6e7795d8/`](results/real_world_datasets/day9_real_world_datasets_20261209T004437Z_6e7795d8/)에 보존되어 있다. 두 DNA 입력은 모의 데이터이며 생물학적 서열이 아니다. 미존재 패턴은 입력 알파벳 안에서 만들고 독립 검색으로 검증했다.
+
 ## 실행 계획
 
 1. Naive Search, KMP, Bad Character 및 Good Suffix 규칙을 모두 사용하는 Boyer-Moore를 구현하고 테스트합니다.
@@ -115,3 +127,4 @@ Stage D 전체는 최대 약 1억 비교/검색을 포함하므로 실행 전 �
 - [정확성 검증 기록](docs/VALIDATION.md)
 - [벤치마크 프로토콜](docs/BENCHMARK_PROTOCOL.md)
 - [DAY 8 반복 문자열 실험](docs/REPETITIVE_EXPERIMENTS.md)
+- [DAY 9 실제 텍스트 및 모의 DNA 실험](docs/REAL_WORLD_EXPERIMENTS.md)

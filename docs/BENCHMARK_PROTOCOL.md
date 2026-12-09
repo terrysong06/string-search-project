@@ -41,7 +41,7 @@ python3 -m experiments.benchmark --config configs/pilot.json
 | `repeated_last_character_mismatch` | 반복 텍스트와 마지막 문자만 다른 패턴으로 불일치 구성 |
 | `periodic` | 짧은 주기 문자열에서 텍스트와 패턴 생성 |
 
-확장 지점은 입력 유형 분기 및 `DatasetCase` 메타데이터다. DNA 입력, 실제 텍스트 파일, 출처·인코딩 정보는 후속 데이터 로더로 추가할 수 있으며, 이번 파일럿에서는 사용하지 않는다.
+기존 생성기 외의 원문 데이터는 `run_benchmark(..., cases_override=...)`로 명시적인 `DatasetCase` 목록을 전달할 수 있다. DAY 9의 Gutenberg 본문과 모의 DNA 입력은 이 경로에서 같은 시간 측정·계측·통계 프로토콜을 사용한다. 원문 출처·전처리·해시는 [DAY 9 실험 기록](REAL_WORLD_EXPERIMENTS.md)에 기록한다.
 
 텍스트 길이 `n`, 패턴 길이 `m`, 알파벳 크기 `2/4/26/128`, 패턴 존재 조건, 삽입 위치와 시드를 설정할 수 있다. 데이터 생성에는 실행 순서 RNG와 독립된 `random.Random` 인스턴스를 쓴다. 각 조건은 `data_seed + 조건 인덱스`를 입력 시드로 사용하고, 입력 순서는 설정된 조건 목록 순서로 고정한다. 패턴 존재 및 실제 출현 수는 각 시작 위치의 문자열 슬라이싱을 사용하는 독립 기준 구현으로 확인한다.
 

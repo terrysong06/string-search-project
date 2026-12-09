@@ -1,0 +1,109 @@
+{
+  "run_id": "day9_real_world_datasets_20261209T004437Z_6e7795d8",
+  "started_at_utc": "2026-12-09T00:44:37.205780+00:00",
+  "completed_at_utc": "2026-12-09T00:45:21.272649+00:00",
+  "purpose": "day_9_gutenberg_and_simulated_dna_datasets",
+  "python_version": "3.14.2 (main, Oct 28 2026, 19:03:49) [GCC 13.3.0]",
+  "python_implementation": "CPython",
+  "operating_system": "Linux-6.8.0-1070-azure-x86_64-with-glibc2.39",
+  "hardware": {
+    "cpu_model": "AMD EPYC 7763 64-Core Processor",
+    "logical_cpu_count": 2,
+    "physical_core_count_reported": 1,
+    "process_cpu_affinity_count": 2,
+    "memory_total_bytes": 8328060928,
+    "container_resource_limits": {
+      "cpu_max": "max 100000"
+    }
+  },
+  "git": {
+    "commit": "f9ec82c35046ef35d337a68b8b351d55cb5b6a30",
+    "working_tree_changed": false,
+    "working_tree_status": ""
+  },
+  "source_sha256": {
+    "experiments/benchmark.py": "949a875070122447e068defc54f54a4fb4ad2db14f108f5e40bd9e915585aa64",
+    "experiments/datasets.py": "e47e192e4cbe9c4c194fbdcf0f2281f9b5f525b63ca09e0181c0122600201f59",
+    "experiments/benchmark_stats.py": "80183192c081d04592c0503ce3b2c07492c5a76c8e9fdfa2e5e6053b37a612db",
+    "experiments/real_world_datasets.py": "8bf21a744d872be678387075430ab14cc8e28f152331abf605f928640fdcdefc",
+    "experiments/run_real_world_stage.py": "4bd94fc4240b8fdd93edc0249d4cada4fecda33a5c95b9c9a87e2beff6493580",
+    "experiments/analyze_lengths.py": "c6907a58d76ff22ec61d2659b9cb40357100602637b18b14387e1a5d994cf0f9",
+    "experiments/analyze_repetitive.py": "0fc3a91dab9c9a9e4f837d9054c1d4488793fe70acf9eb3a60318540f7fa52db",
+    "experiments/run_length_stage.py": "a537c048bfa08c36cbeb1f61a0155c39c66eafb33fe8862aa617cbcc25cd5833",
+    "experiments/run_repetitive_stage.py": "6c0c9999691ad759f9201a536fa492705d1c3350e257f0b18e1424e88faad434",
+    "src/naive.py": "db55becbdaa07115f3ee970f8b760cf2d5fde533e2826412da3c745cb2f28f53",
+    "src/kmp.py": "1a8635bd40cc58bf8097ce30afc6933deda9b178b1d81e7006650ba0dc25dad1",
+    "src/boyer_moore.py": "ae04ecc5bd53690b71c980b0588338f69b306ba1b549b490c083b1ccd1b58e38"
+  },
+  "configuration_sha256": "cbe393258272f93f4441636d06f19399556c8147f28b434369ad0ed2571e0358",
+  "configuration_file": "/workspaces/string-search-project/configs/real_world_experiment.json",
+  "configuration_file_sha256": "d620f6092b11e9300d47014854044d4c598db68ea7b3049f3cf7829e4e2886d8",
+  "provenance_captured_at_utc": "2026-12-09T00:44:37.205754+00:00",
+  "repetitions": 20,
+  "warmups": 3,
+  "data_seed": 42,
+  "input_seeds": [],
+  "input_seed_policy": "data_seed plus case index, for legacy configurations",
+  "order_seed": 2026,
+  "gc_policy": "Garbage collection disabled during all warmup and timing calls, then restored to its prior state; the same policy applies to all algorithms.",
+  "timer": {
+    "function": "time.perf_counter_ns",
+    "unit": "ns",
+    "resolution_seconds": 1e-09,
+    "implementation": "clock_gettime(CLOCK_MONOTONIC)"
+  },
+  "input_case_count": 36,
+  "raw_measurement_row_count": 2160,
+  "count_measurement_row_count": 108,
+  "configuration": {
+    "name": "day9_real_world_datasets",
+    "purpose": "day_9_gutenberg_and_simulated_dna_datasets",
+    "data_seed": 42,
+    "input_seed": 42,
+    "order_seed": 2026,
+    "warmups": 3,
+    "repetitions": 20,
+    "algorithms": [
+      "naive",
+      "kmp",
+      {
+        "name": "boyer_moore",
+        "mode": "both",
+        "experiment_mode": "default"
+      }
+    ],
+    "dataset_source": {
+      "source_url": "https://www.gutenberg.org/cache/epub/84/pg84.txt",
+      "title": "Frankenstein; or, The Modern Prometheus",
+      "author": "Mary Wollstonecraft Shelley",
+      "downloaded_at_utc": "2026-12-09",
+      "raw_file": "data/gutenberg_frankenstein_84.txt",
+      "raw_sha256": "2b97b7f8aad508649481d8dd4f6b54f9b965ddb3ba634e9151c815f537b49e42",
+      "processed_body_sha256": "3839fa35c116713f811903545470041a86079268307ae9fd3ed4d04c88788bc0",
+      "preprocessing": "UTF-8-sig decode; normalize CRLF/CR to LF; extract lines between Project Gutenberg start/end markers; strip only outer whitespace; use the first n Unicode code points."
+    },
+    "cases": {
+      "dataset_types": [
+        "gutenberg_english",
+        "random_dna",
+        "periodic_dna"
+      ],
+      "text_lengths": [
+        10000,
+        100000
+      ],
+      "pattern_lengths": [
+        10,
+        50,
+        100
+      ],
+      "pattern_present": [
+        true,
+        false
+      ],
+      "random_dna_alphabet": "ACGT, each character chosen uniformly with random.Random(42)",
+      "periodic_dna_structure": "ACGT repeated and truncated to n characters; simulated, not biological DNA.",
+      "periodic_absent_pattern": "A repeated m times; this is in the ACGT alphabet and absent from the ACGT-periodic text."
+    }
+  }
+}
