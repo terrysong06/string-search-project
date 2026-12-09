@@ -37,6 +37,7 @@ from experiments.datasets import (
     independent_positions,
     _same_alphabet_absent_pattern,
 )
+from experiments.real_world_datasets import make_dataset_case
 
 
 def small_config():
@@ -582,6 +583,8 @@ class BenchmarkExecutionTests(unittest.TestCase):
                     "experiments/benchmark.py",
                     "experiments/datasets.py",
                     "experiments/benchmark_stats.py",
+                    "experiments/real_world_datasets.py",
+                    "experiments/run_real_world_stage.py",
                     "experiments/analyze_lengths.py",
                     "experiments/analyze_repetitive.py",
                     "experiments/run_length_stage.py",
@@ -623,6 +626,30 @@ class BenchmarkExecutionTests(unittest.TestCase):
                         self.assertEqual(actual, expected)
                     else:
                         self.assertAlmostEqual(float(actual), float(expected))
+
+    def test_custom_dataset_cases_use_the_existing_benchmark_protocol(self):
+        case = make_dataset_case(
+            text="ACGTACGT",
+            dataset_type="random_dna",
+            pattern_length=3,
+            pattern_present=True,
+        )
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            result_dir = run_benchmark(
+                small_config(),
+                temporary_directory,
+                cases_override=[case],
+            )
+            with (result_dir / "raw.csv").open(newline="", encoding="utf-8") as file:
+                raw_rows = list(csv.DictReader(file))
+            with (result_dir / "counts.csv").open(newline="", encoding="utf-8") as file:
+                count_rows = list(csv.DictReader(file))
+        self.assertEqual(len(raw_rows), 9)
+        self.assertEqual(len(count_rows), 3)
+        self.assertEqual(
+            {row["algorithm"] for row in count_rows},
+            {"naive", "kmp", "boyer_moore_both"},
+        )
 
     def test_pilot_configuration_has_sixteen_conditions(self):
         config_path = Path(__file__).parents[1] / "configs" / "pilot.json"

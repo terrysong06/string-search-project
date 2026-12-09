@@ -1,0 +1,51 @@
+{
+  "name": "day9_real_world_datasets",
+  "purpose": "day_9_gutenberg_and_simulated_dna_datasets",
+  "data_seed": 42,
+  "input_seed": 42,
+  "order_seed": 2026,
+  "warmups": 3,
+  "repetitions": 20,
+  "algorithms": [
+    "naive",
+    "kmp",
+    {
+      "name": "boyer_moore",
+      "mode": "both",
+      "experiment_mode": "default"
+    }
+  ],
+  "dataset_source": {
+    "source_url": "https://www.gutenberg.org/cache/epub/84/pg84.txt",
+    "title": "Frankenstein; or, The Modern Prometheus",
+    "author": "Mary Wollstonecraft Shelley",
+    "downloaded_at_utc": "2026-12-09",
+    "raw_file": "data/gutenberg_frankenstein_84.txt",
+    "raw_sha256": "2b97b7f8aad508649481d8dd4f6b54f9b965ddb3ba634e9151c815f537b49e42",
+    "processed_body_sha256": "3839fa35c116713f811903545470041a86079268307ae9fd3ed4d04c88788bc0",
+    "preprocessing": "UTF-8-sig decode; normalize CRLF/CR to LF; extract lines between Project Gutenberg start/end markers; strip only outer whitespace; use the first n Unicode code points."
+  },
+  "cases": {
+    "dataset_types": [
+      "gutenberg_english",
+      "random_dna",
+      "periodic_dna"
+    ],
+    "text_lengths": [
+      10000,
+      100000
+    ],
+    "pattern_lengths": [
+      10,
+      50,
+      100
+    ],
+    "pattern_present": [
+      true,
+      false
+    ],
+    "random_dna_alphabet": "ACGT, each character chosen uniformly with random.Random(42)",
+    "periodic_dna_structure": "ACGT repeated and truncated to n characters; simulated, not biological DNA.",
+    "periodic_absent_pattern": "A repeated m times; this is in the ACGT alphabet and absent from the ACGT-periodic text."
+  }
+}

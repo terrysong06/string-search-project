@@ -431,6 +431,8 @@ def _provenance_metadata(
         "experiments/benchmark.py",
         "experiments/datasets.py",
         "experiments/benchmark_stats.py",
+        "experiments/real_world_datasets.py",
+        "experiments/run_real_world_stage.py",
         "experiments/analyze_lengths.py",
         "experiments/analyze_repetitive.py",
         "experiments/run_length_stage.py",
@@ -620,6 +622,7 @@ def run_benchmark(
     output_root: str | Path | None = None,
     *,
     config_path: str | Path | None = None,
+    cases_override: Sequence[DatasetCase] | None = None,
 ) -> Path:
     """Run a benchmark configuration and write immutable, per-run result files."""
     repetitions = int(config.get("repetitions", 20))
@@ -631,7 +634,7 @@ def run_benchmark(
         raise ValueError("algorithms must be a list")
     adapters = _algorithm_adapters(algorithm_configurations)
     provenance = _provenance_metadata(config, config_path)
-    cases = _expand_cases(config)
+    cases = list(cases_override) if cases_override is not None else _expand_cases(config)
     order_seed = int(config["order_seed"])
     order_rng = random.Random(order_seed)
     started_at = datetime.now(timezone.utc)
