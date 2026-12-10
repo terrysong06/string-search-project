@@ -1,0 +1,12 @@
+{
+  "name": "day10_preprocessing",
+  "purpose": "day_10_preprocessing_time_and_comparison_cost",
+  "warmups": 3,
+  "repetitions": 20,
+  "pattern_lengths": [5, 10, 50, 100, 1000, 10000],
+  "random_pattern_seeds": [42, 123, 2026],
+  "random_pattern_alphabet_sizes": [4, 26],
+  "deterministic_pattern_types": ["same_character_repeated", "AB_periodic"],
+  "batch_target_minimum_ns": 5000,
+  "batch_rule": "min(1000, max(1, ceil(5000 / pattern_length)))"
+}

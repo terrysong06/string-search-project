@@ -1,0 +1,19 @@
+{
+  "name": "day10_memory",
+  "purpose": "day_10_python_traced_allocation_memory",
+  "memory_repetitions": 5,
+  "preprocessing_pattern_lengths": [5, 10, 50, 100, 1000, 10000],
+  "search_text_lengths": [10000, 100000],
+  "search_pattern_lengths": [10, 100],
+  "search_scenarios": [
+    "random_present",
+    "random_absent",
+    "repeated_full_match",
+    "repeated_last_character_mismatch",
+    "periodic_present"
+  ],
+  "random_seed": 42,
+  "random_alphabet_size": 26,
+  "tracemalloc_frames": 1,
+  "gc_collect_before_each_trial": true
+}

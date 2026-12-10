@@ -1,0 +1,23 @@
+{
+  "name": "day10_reuse",
+  "purpose": "day_10_repeated_search_and_preprocessing_reuse",
+  "data_seed": 42,
+  "order_seed": 2026,
+  "warmups": 3,
+  "repetitions": 20,
+  "search_counts": [1, 10, 100],
+  "text_lengths": [10000],
+  "pattern_lengths": [10, 100, 1000],
+  "input_types": [
+    "random26_present",
+    "random26_absent",
+    "random4_present",
+    "random4_absent",
+    "repeated_full_match",
+    "repeated_last_character_mismatch",
+    "periodic_present",
+    "periodic_absent"
+  ],
+  "max_text_list_length": 100,
+  "max_projected_condition_seconds": 60
+}

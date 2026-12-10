@@ -1,0 +1,14 @@
+{
+  "name": "day10_alphabet",
+  "purpose": "day_10_controlled_alphabet_size_experiment",
+  "order_seed": 2026,
+  "warmups": 3,
+  "repetitions": 20,
+  "input_seeds": [42, 123, 2026],
+  "text_lengths": [10000, 100000],
+  "pattern_lengths": [10, 50, 100],
+  "alphabet_sizes": [2, 4, 26, 128],
+  "absence_candidate_limit": 1000,
+  "exhaustive_pattern_validation_limit": 100000,
+  "algorithms": ["naive", "kmp", "boyer_moore_both"]
+}
