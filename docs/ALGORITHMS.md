@@ -258,3 +258,10 @@ Galil Rule이 없는 반복 완전 일치 입력 `text=A^1000`, `pattern=A^m`에
 - KMP: 구현 완료, 기준 예제 및 전수 정확성 검증 완료
 - Boyer-Moore: Bad Character 및 Strong Good Suffix 구현, 3개 규칙 모드·전처리 재사용·비교/이동 계측 검증 완료
 - DAY 8 반복 문자열 실행시간 벤치마크: 42개 조건 측정 완료, 결과 및 미실행 범위는 [DAY 8 실험 기록](REPETITIVE_EXPERIMENTS.md) 참고
+- DAY 10 전처리 시간·비교, tracemalloc 메모리, 전처리 재사용 및 알파벳 크기 통제 실험: [DAY 10 실험 기록](PREPROCESSING_MEMORY_EXPERIMENTS.md) 참고
+
+## DAY 10 자료구조 및 메모리 관찰
+
+보조 공간 복잡도는 결과 리스트를 제외한 기준이다: Naive `O(1)`, KMP LPS `O(m)`, 현재 BM Both `O(m)`. BM의 Bad Character 구조는 문자집합의 고정 크기 배열이 아니라 패턴에서 실제 등장한 문자만 저장하는 dict를 `MappingProxyType`으로 감싼 mapping이다. 테이블은 `BoyerMoorePreprocessing`의 `frozen, slots` dataclass에 있고 Good Suffix 표는 길이 `m+1`의 tuple이다. 따라서 BM 테이블의 dictionary 키 수는 `|Σ|`보다 패턴 내 고유 문자 수에 의해 결정된다.
+
+이론적 보조 공간과 CPython 객체·allocator의 실제 메모리는 다르다. KMP list의 얕은 크기는 참조하는 Python int를 포함하지 않으며, BM container 크기 또한 mapping proxy가 참조하는 backing dict 및 항목 객체 전체를 단순 `getsizeof` 한 번으로 표현하지 못한다. DAY 10은 전처리 중 임시 배열까지 포함하는 Python 할당 peak를 tracemalloc으로 별도 측정했고 RSS로 해석하지 않는다. 모든 알고리즘의 반환 위치 리스트는 `O(k)`이며 반복 완전 일치에서는 결과가 preprocessing table보다 훨씬 커질 수 있다. 수치 및 추적 범위는 [DAY 10 실험 기록](PREPROCESSING_MEMORY_EXPERIMENTS.md)을 참고한다.

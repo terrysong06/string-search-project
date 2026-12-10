@@ -1,0 +1,64 @@
+{
+  "run_id": "day10_preprocessing_20261210T013112Z_3fa351a2",
+  "started_at_utc": "2026-12-10T01:31:12.679841+00:00",
+  "configuration": {
+    "name": "day10_preprocessing",
+    "purpose": "day_10_preprocessing_time_and_comparison_cost",
+    "warmups": 3,
+    "repetitions": 20,
+    "pattern_lengths": [
+      5,
+      10,
+      50,
+      100,
+      1000,
+      10000
+    ],
+    "random_pattern_seeds": [
+      42,
+      123,
+      2026
+    ],
+    "random_pattern_alphabet_sizes": [
+      4,
+      26
+    ],
+    "deterministic_pattern_types": [
+      "same_character_repeated",
+      "AB_periodic"
+    ],
+    "batch_target_minimum_ns": 5000,
+    "batch_rule": "min(1000, max(1, ceil(5000 / pattern_length)))"
+  },
+  "warmups": 3,
+  "repetitions": 20,
+  "provenance": {
+    "commit": "4ec2033223b2f5f1ce0852cba2a5212b1769c217",
+    "working_tree_status_at_start": "?? results/preprocessing/",
+    "source_sha256": {
+      "experiments/day10.py": "1021a4ba39dcc2e46a727c9b5ff7e31d3d3a443049f03eb32a575a14ba700d14",
+      "src/kmp.py": "1a8635bd40cc58bf8097ce30afc6933deda9b178b1d81e7006650ba0dc25dad1",
+      "src/boyer_moore.py": "ae04ecc5bd53690b71c980b0588338f69b306ba1b549b490c083b1ccd1b58e38",
+      "src/naive.py": "db55becbdaa07115f3ee970f8b760cf2d5fde533e2826412da3c745cb2f28f53"
+    },
+    "configuration_file": "/workspaces/string-search-project/configs/preprocessing_experiment.json",
+    "configuration_sha256": "b1b4b75b3779f79a7f9f2ce5454784cc813b69579ae91cc5e905a4b6a4f464f6",
+    "python_version": "3.14.2 (main, Oct 28 2026, 19:03:49) [GCC 13.3.0]",
+    "implementation": "CPython",
+    "platform": "Linux-6.8.0-1070-azure-x86_64-with-glibc2.39",
+    "timer": {
+      "function": "time.perf_counter_ns",
+      "resolution_seconds": 1e-09
+    }
+  },
+  "stage": "A",
+  "runner_elapsed_seconds": 3.748924451,
+  "case_count": 48,
+  "raw_measurement_rows": 2880,
+  "count_rows": 144,
+  "warmup_repetitions_are_batched": true,
+  "batch_target_minimum_ns": 5000,
+  "batch_rule": "min(1000, max(1, ceil(5000 / pattern_length)))",
+  "naive_preprocessing": "structural zero; timer not called",
+  "table_container_bytes_note": "sum of table/container sys.getsizeof values; excludes referenced integer and character objects; tracemalloc is the allocation measure"
+}

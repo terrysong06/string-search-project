@@ -1,0 +1,169 @@
+{
+  "audit_created_at_utc": "2026-12-10T02:04:32.713796+00:00",
+  "stages": {
+    "A_preprocessing": {
+      "status": "complete",
+      "case_count": 48,
+      "raw_rows": 2880,
+      "count_rows": 144,
+      "raw_groups": {
+        "groups": 144,
+        "rows": 2880,
+        "minimum_rows_per_group": 20,
+        "maximum_rows_per_group": 20,
+        "all_iteration_sequences_complete": true
+      },
+      "summary_recomputed": {
+        "raw_groups": 144,
+        "saved_summary_rows": 144,
+        "expected_summary_rows": 144,
+        "missing_rows": 0,
+        "stat_fields_checked": 1440,
+        "stat_field_mismatches": 0,
+        "passed": true
+      },
+      "input_hashes_reproduced": true,
+      "naive_structural_zero_without_timer": true,
+      "source_hashes": {
+        "measurement_commit": "4ec2033223b2f5f1ce0852cba2a5212b1769c217",
+        "recorded_source_hashes_match": true,
+        "measurement_commit_source_hashes_match": true
+      },
+      "elapsed_seconds": 3.748924451
+    },
+    "B_memory": {
+      "status": "complete",
+      "case_records": 68,
+      "raw_rows": 1320,
+      "summary_rows": 792,
+      "raw_groups": {
+        "groups": 264,
+        "rows": 1320,
+        "minimum_rows_per_group": 5,
+        "maximum_rows_per_group": 5,
+        "all_iteration_sequences_complete": true
+      },
+      "summary_recomputed": {
+        "raw_groups": 264,
+        "saved_summary_rows": 792,
+        "expected_summary_rows": 792,
+        "missing_rows": 0,
+        "stat_fields_checked": 7920,
+        "stat_field_mismatches": 0,
+        "passed": true
+      },
+      "input_hashes_reproduced": true,
+      "tracemalloc_restored_every_trial": true,
+      "gc_state_preserved_every_trial": true,
+      "source_hashes": {
+        "measurement_commit": "4ec2033223b2f5f1ce0852cba2a5212b1769c217",
+        "recorded_source_hashes_match": true,
+        "measurement_commit_source_hashes_match": true
+      },
+      "elapsed_seconds": 152.368459132
+    },
+    "C_reuse": {
+      "status": "complete_with_predeclared_omissions",
+      "input_groups": 24,
+      "raw_rows": 6300,
+      "count_rows": 315,
+      "summary_rows": 1260,
+      "unrun_rows": 9,
+      "raw_groups": {
+        "groups": 315,
+        "rows": 6300,
+        "minimum_rows_per_group": 20,
+        "maximum_rows_per_group": 20,
+        "all_iteration_sequences_complete": true
+      },
+      "summary_recomputed": {
+        "raw_groups": 315,
+        "saved_summary_rows": 1260,
+        "expected_summary_rows": 1260,
+        "missing_rows": 0,
+        "stat_fields_checked": 12600,
+        "stat_field_mismatches": 0,
+        "passed": true
+      },
+      "input_lists_reproduced": true,
+      "unrun_conditions_do_not_overlap_measured": true,
+      "source_hashes": {
+        "measurement_commit": "4ec2033223b2f5f1ce0852cba2a5212b1769c217",
+        "recorded_source_hashes_match": true,
+        "measurement_commit_source_hashes_match": true
+      },
+      "elapsed_seconds": 560.203726758
+    },
+    "D_alphabet": [
+      {
+        "result_directory": "results/alphabet/day10_alphabet_20261210T015315Z_f91cf5da",
+        "status": "complete_with_generation_limits",
+        "target_cases": 72,
+        "measured_cases": 69,
+        "unrun_cases": 3,
+        "raw_rows": 4140,
+        "count_rows": 207,
+        "summary_rows": 621,
+        "unrun_reasons": {
+          "not_run_all_patterns_verified_present": 3
+        },
+        "raw_groups": {
+          "groups": 207,
+          "rows": 4140,
+          "minimum_rows_per_group": 20,
+          "maximum_rows_per_group": 20,
+          "all_iteration_sequences_complete": true
+        },
+        "summary_recomputed": {
+          "raw_groups": 621,
+          "saved_summary_rows": 621,
+          "missing_rows": 0,
+          "stat_fields_checked": 13662,
+          "stat_field_mismatches": 0,
+          "passed": true
+        },
+        "input_hashes_reproduced": true,
+        "source_hashes": {
+          "measurement_commit": "4ec2033223b2f5f1ce0852cba2a5212b1769c217",
+          "day10_source_hash_matches": true
+        },
+        "elapsed_seconds": 16.091256
+      },
+      {
+        "result_directory": "results/alphabet/day10_alphabet_20261210T015426Z_5582ff1c",
+        "status": "complete_with_generation_limits",
+        "target_cases": 72,
+        "measured_cases": 69,
+        "unrun_cases": 3,
+        "raw_rows": 4140,
+        "count_rows": 207,
+        "summary_rows": 621,
+        "unrun_reasons": {
+          "not_run_all_patterns_verified_present": 3
+        },
+        "raw_groups": {
+          "groups": 207,
+          "rows": 4140,
+          "minimum_rows_per_group": 20,
+          "maximum_rows_per_group": 20,
+          "all_iteration_sequences_complete": true
+        },
+        "summary_recomputed": {
+          "raw_groups": 621,
+          "saved_summary_rows": 621,
+          "missing_rows": 0,
+          "stat_fields_checked": 13662,
+          "stat_field_mismatches": 0,
+          "passed": true
+        },
+        "input_hashes_reproduced": true,
+        "source_hashes": {
+          "measurement_commit": "4ec2033223b2f5f1ce0852cba2a5212b1769c217",
+          "day10_source_hash_matches": true
+        },
+        "elapsed_seconds": 160.484676
+      }
+    ]
+  },
+  "all_stage_data_valid": true
+}

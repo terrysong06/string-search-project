@@ -1,0 +1,124 @@
+{
+  "run_id": "day10_alphabet_20261210T015426Z_5582ff1c",
+  "started_at_utc": "2026-12-10T01:54:26.208272+00:00",
+  "completed_at_utc": "2026-12-10T01:57:06.692948+00:00",
+  "purpose": "day_10_controlled_alphabet_size_experiment",
+  "python_version": "3.14.2 (main, Oct 28 2026, 19:03:49) [GCC 13.3.0]",
+  "python_implementation": "CPython",
+  "operating_system": "Linux-6.8.0-1070-azure-x86_64-with-glibc2.39",
+  "hardware": {
+    "cpu_model": "AMD EPYC 7763 64-Core Processor",
+    "logical_cpu_count": 2,
+    "physical_core_count_reported": 1,
+    "process_cpu_affinity_count": 2,
+    "memory_total_bytes": 8328060928,
+    "container_resource_limits": {
+      "cpu_max": "max 100000"
+    }
+  },
+  "git": {
+    "commit": "4ec2033223b2f5f1ce0852cba2a5212b1769c217",
+    "working_tree_changed": true,
+    "working_tree_status": "?? results/alphabet/\n?? results/memory/\n?? results/preprocessing/\n?? results/reuse/"
+  },
+  "source_sha256": {
+    "experiments/benchmark.py": "949a875070122447e068defc54f54a4fb4ad2db14f108f5e40bd9e915585aa64",
+    "experiments/datasets.py": "e47e192e4cbe9c4c194fbdcf0f2281f9b5f525b63ca09e0181c0122600201f59",
+    "experiments/benchmark_stats.py": "80183192c081d04592c0503ce3b2c07492c5a76c8e9fdfa2e5e6053b37a612db",
+    "experiments/real_world_datasets.py": "8bf21a744d872be678387075430ab14cc8e28f152331abf605f928640fdcdefc",
+    "experiments/run_real_world_stage.py": "4bd94fc4240b8fdd93edc0249d4cada4fecda33a5c95b9c9a87e2beff6493580",
+    "experiments/analyze_lengths.py": "c6907a58d76ff22ec61d2659b9cb40357100602637b18b14387e1a5d994cf0f9",
+    "experiments/analyze_repetitive.py": "0fc3a91dab9c9a9e4f837d9054c1d4488793fe70acf9eb3a60318540f7fa52db",
+    "experiments/run_length_stage.py": "a537c048bfa08c36cbeb1f61a0155c39c66eafb33fe8862aa617cbcc25cd5833",
+    "experiments/run_repetitive_stage.py": "6c0c9999691ad759f9201a536fa492705d1c3350e257f0b18e1424e88faad434",
+    "src/naive.py": "db55becbdaa07115f3ee970f8b760cf2d5fde533e2826412da3c745cb2f28f53",
+    "src/kmp.py": "1a8635bd40cc58bf8097ce30afc6933deda9b178b1d81e7006650ba0dc25dad1",
+    "src/boyer_moore.py": "ae04ecc5bd53690b71c980b0588338f69b306ba1b549b490c083b1ccd1b58e38"
+  },
+  "configuration_sha256": "460c3ca352908d9d53fb657ea6ded2832b5ea8c4275fb942d7453d7969c131a8",
+  "configuration_file": "/workspaces/string-search-project/configs/alphabet_experiment.json",
+  "configuration_file_sha256": "acb3d7a7cf4d77a1e195b0171912f3213508f492e20be446bf7658eebdfb35a6",
+  "provenance_captured_at_utc": "2026-12-10T01:54:26.208243+00:00",
+  "repetitions": 20,
+  "warmups": 3,
+  "data_seed": 42,
+  "input_seeds": [],
+  "input_seed_policy": "data_seed plus case index, for legacy configurations",
+  "order_seed": 2026,
+  "gc_policy": "Garbage collection disabled during all warmup and timing calls, then restored to its prior state; the same policy applies to all algorithms.",
+  "timer": {
+    "function": "time.perf_counter_ns",
+    "unit": "ns",
+    "resolution_seconds": 1e-09,
+    "implementation": "clock_gettime(CLOCK_MONOTONIC)"
+  },
+  "input_case_count": 69,
+  "raw_measurement_row_count": 4140,
+  "count_measurement_row_count": 207,
+  "configuration": {
+    "name": "day10_alphabet",
+    "purpose": "day_10_controlled_alphabet_size_experiment",
+    "data_seed": 42,
+    "order_seed": 2026,
+    "warmups": 3,
+    "repetitions": 20,
+    "algorithms": [
+      "naive",
+      "kmp",
+      {
+        "name": "boyer_moore",
+        "mode": "both",
+        "experiment_mode": "default"
+      }
+    ],
+    "cases": {
+      "text_lengths": [],
+      "pattern_lengths": [],
+      "alphabet_sizes": [],
+      "pattern_present": []
+    }
+  },
+  "day10": {
+    "stage": "D",
+    "target_case_count": 72,
+    "full_matrix_target_case_count": 144,
+    "selected_text_lengths": [
+      100000
+    ],
+    "generated_and_measured_case_count": 69,
+    "unrun_case_count": 3,
+    "source_sha256": {
+      "experiments/day10.py": "1021a4ba39dcc2e46a727c9b5ff7e31d3d3a443049f03eb32a575a14ba700d14",
+      "src/kmp.py": "1a8635bd40cc58bf8097ce30afc6933deda9b178b1d81e7006650ba0dc25dad1",
+      "src/boyer_moore.py": "ae04ecc5bd53690b71c980b0588338f69b306ba1b549b490c083b1ccd1b58e38",
+      "src/naive.py": "db55becbdaa07115f3ee970f8b760cf2d5fde533e2826412da3c745cb2f28f53"
+    },
+    "target_configuration_sha256": "acb3d7a7cf4d77a1e195b0171912f3213508f492e20be446bf7658eebdfb35a6",
+    "run_benchmark_configuration": {
+      "name": "day10_alphabet",
+      "purpose": "day_10_controlled_alphabet_size_experiment",
+      "data_seed": 42,
+      "order_seed": 2026,
+      "warmups": 3,
+      "repetitions": 20,
+      "algorithms": [
+        "naive",
+        "kmp",
+        {
+          "name": "boyer_moore",
+          "mode": "both",
+          "experiment_mode": "default"
+        }
+      ],
+      "cases": {
+        "text_lengths": [],
+        "pattern_lengths": [],
+        "alphabet_sizes": [],
+        "pattern_present": []
+      }
+    },
+    "ordering": "run_benchmark randomizes algorithm order with seed 2026 for every case and iteration",
+    "shared_text_rule": "same n, alphabet size, and seed text is reused across pattern lengths and presence cases",
+    "absence_policy": "same configured alphabet only; exhaustive all-pattern validation for alphabet_size**m <= 100000, otherwise 1000 seeded candidates"
+  }
+}

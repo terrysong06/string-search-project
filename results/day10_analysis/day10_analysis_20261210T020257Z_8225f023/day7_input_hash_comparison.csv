@@ -1,0 +1,139 @@
+day10_case_id,n,m,alphabet_size,seed,pattern_present,same_text_and_pattern_hash_as_day7,day7_result_directory,source_handling
+day10-45486520fc9e9d33,10000,10,2,42,True,False,,new_day10_measurement
+day10-a16ab084cf1c432f,10000,50,2,42,True,False,,new_day10_measurement
+day10-f3793233b5f34210,10000,50,2,42,False,False,,new_day10_measurement
+day10-fb44b012e1fc88a9,10000,100,2,42,True,False,,new_day10_measurement
+day10-4967fdb1cf0c085f,10000,100,2,42,False,False,,new_day10_measurement
+day10-32c4f8fa23048abd,10000,10,2,123,True,False,,new_day10_measurement
+day10-c933bdbc736ef897,10000,50,2,123,True,False,,new_day10_measurement
+day10-7a7eb0ad8e2050e3,10000,50,2,123,False,False,,new_day10_measurement
+day10-25d36c1ea7058d1a,10000,100,2,123,True,False,,new_day10_measurement
+day10-210f602bd282e0e2,10000,100,2,123,False,False,,new_day10_measurement
+day10-77c125fe775199fb,10000,10,2,2026,True,False,,new_day10_measurement
+day10-b052b321c69a2015,10000,50,2,2026,True,False,,new_day10_measurement
+day10-548f7027c1dd0504,10000,50,2,2026,False,False,,new_day10_measurement
+day10-4681cfc7a24d4566,10000,100,2,2026,True,False,,new_day10_measurement
+day10-2812124dd2319bd6,10000,100,2,2026,False,False,,new_day10_measurement
+day10-5a2b784d438bd984,10000,10,4,42,True,False,,new_day10_measurement
+day10-df347a2d8be7cb68,10000,10,4,42,False,False,,new_day10_measurement
+day10-5acff478a2082b90,10000,50,4,42,True,False,,new_day10_measurement
+day10-f2288b7095dcf67b,10000,50,4,42,False,False,,new_day10_measurement
+day10-b7f6f035bf2f382a,10000,100,4,42,True,False,,new_day10_measurement
+day10-93220d1bad880856,10000,100,4,42,False,False,,new_day10_measurement
+day10-f780c2a79681f6c0,10000,10,4,123,True,False,,new_day10_measurement
+day10-7c30f9d3739f2efc,10000,10,4,123,False,False,,new_day10_measurement
+day10-725a18ab4868c45d,10000,50,4,123,True,False,,new_day10_measurement
+day10-30611fb266c3e412,10000,50,4,123,False,False,,new_day10_measurement
+day10-76b1bc93879c4686,10000,100,4,123,True,False,,new_day10_measurement
+day10-acc772cdacee2cb6,10000,100,4,123,False,False,,new_day10_measurement
+day10-5edbf5951d27b85b,10000,10,4,2026,True,False,,new_day10_measurement
+day10-4f1151dd0b502c27,10000,10,4,2026,False,False,,new_day10_measurement
+day10-6bc8ef56d7300d9d,10000,50,4,2026,True,False,,new_day10_measurement
+day10-f41213e34f46fe18,10000,50,4,2026,False,False,,new_day10_measurement
+day10-6cdbc63789fa6fe7,10000,100,4,2026,True,False,,new_day10_measurement
+day10-9da08fe46671d607,10000,100,4,2026,False,False,,new_day10_measurement
+day10-11be42837dc5b132,10000,10,26,42,True,True,/workspaces/string-search-project/results/length_stage_B/length_stage_B_20261207T015122Z_044df917,new_day10_measurement; day7 raw remains separate
+day10-e9c9fd251a07c2b0,10000,10,26,42,False,False,,new_day10_measurement
+day10-5158329422d96702,10000,50,26,42,True,True,/workspaces/string-search-project/results/length_stage_B/length_stage_B_20261207T015122Z_044df917,new_day10_measurement; day7 raw remains separate
+day10-cff5f9462a032bf7,10000,50,26,42,False,False,,new_day10_measurement
+day10-a17c79cfc7d83824,10000,100,26,42,True,True,/workspaces/string-search-project/results/length_stage_B/length_stage_B_20261207T015122Z_044df917,new_day10_measurement; day7 raw remains separate
+day10-908c6ef03eabb09a,10000,100,26,42,False,False,,new_day10_measurement
+day10-fef1d6b3c61b77fe,10000,10,26,123,True,True,/workspaces/string-search-project/results/length_stage_B/length_stage_B_20261207T015122Z_044df917,new_day10_measurement; day7 raw remains separate
+day10-b6897063beca37eb,10000,10,26,123,False,False,,new_day10_measurement
+day10-279ff62873eef7c3,10000,50,26,123,True,True,/workspaces/string-search-project/results/length_stage_B/length_stage_B_20261207T015122Z_044df917,new_day10_measurement; day7 raw remains separate
+day10-c41775c3ceba3777,10000,50,26,123,False,False,,new_day10_measurement
+day10-804de0d9961080b4,10000,100,26,123,True,True,/workspaces/string-search-project/results/length_stage_B/length_stage_B_20261207T015122Z_044df917,new_day10_measurement; day7 raw remains separate
+day10-2852b1c5c98ce25b,10000,100,26,123,False,False,,new_day10_measurement
+day10-89717181fb3fc162,10000,10,26,2026,True,True,/workspaces/string-search-project/results/length_stage_B/length_stage_B_20261207T015122Z_044df917,new_day10_measurement; day7 raw remains separate
+day10-498f84d326d411a0,10000,10,26,2026,False,False,,new_day10_measurement
+day10-08e7027abe7b0b31,10000,50,26,2026,True,True,/workspaces/string-search-project/results/length_stage_B/length_stage_B_20261207T015122Z_044df917,new_day10_measurement; day7 raw remains separate
+day10-1712dbf1cc11b15a,10000,50,26,2026,False,False,,new_day10_measurement
+day10-5b3bdfd2252caa30,10000,100,26,2026,True,True,/workspaces/string-search-project/results/length_stage_B/length_stage_B_20261207T015122Z_044df917,new_day10_measurement; day7 raw remains separate
+day10-863794c0799a3562,10000,100,26,2026,False,False,,new_day10_measurement
+day10-a178419986929759,10000,10,128,42,True,False,,new_day10_measurement
+day10-52c3ca6c1b35d019,10000,10,128,42,False,False,,new_day10_measurement
+day10-273440cd54a80d05,10000,50,128,42,True,False,,new_day10_measurement
+day10-a91dbd4d2d1cbc04,10000,50,128,42,False,False,,new_day10_measurement
+day10-45c0483ba4c1e65c,10000,100,128,42,True,False,,new_day10_measurement
+day10-fbe17ea4d8a7a649,10000,100,128,42,False,False,,new_day10_measurement
+day10-6605e4345ec4af85,10000,10,128,123,True,False,,new_day10_measurement
+day10-d06505c5a86cc396,10000,10,128,123,False,False,,new_day10_measurement
+day10-b7726252dfc04c9f,10000,50,128,123,True,False,,new_day10_measurement
+day10-99db3bef317b90a1,10000,50,128,123,False,False,,new_day10_measurement
+day10-e0cf9035063e1e3d,10000,100,128,123,True,False,,new_day10_measurement
+day10-5496bd5ec9880e55,10000,100,128,123,False,False,,new_day10_measurement
+day10-f2ad7120ef4ba026,10000,10,128,2026,True,False,,new_day10_measurement
+day10-454f9dc9e23fd76c,10000,10,128,2026,False,False,,new_day10_measurement
+day10-71ed3765f34b4693,10000,50,128,2026,True,False,,new_day10_measurement
+day10-98e455386a2b7901,10000,50,128,2026,False,False,,new_day10_measurement
+day10-3966acaeacca412f,10000,100,128,2026,True,False,,new_day10_measurement
+day10-474596489a38d309,10000,100,128,2026,False,False,,new_day10_measurement
+day10-b5a31f6af0737a91,100000,10,2,42,True,False,,new_day10_measurement
+day10-b5493de21b16ee00,100000,50,2,42,True,False,,new_day10_measurement
+day10-f855245d3999da20,100000,50,2,42,False,False,,new_day10_measurement
+day10-06c987ee97ac9a03,100000,100,2,42,True,False,,new_day10_measurement
+day10-35b0f7359c2ebaf7,100000,100,2,42,False,False,,new_day10_measurement
+day10-b9a18de03e4dd9db,100000,10,2,123,True,False,,new_day10_measurement
+day10-5a7ebc5beb8e61aa,100000,50,2,123,True,False,,new_day10_measurement
+day10-95fe3f9230a5147f,100000,50,2,123,False,False,,new_day10_measurement
+day10-12122352f490e150,100000,100,2,123,True,False,,new_day10_measurement
+day10-62b3c921ad544d9a,100000,100,2,123,False,False,,new_day10_measurement
+day10-5ce708be6cdd0185,100000,10,2,2026,True,False,,new_day10_measurement
+day10-2e87d90c8ec29b40,100000,50,2,2026,True,False,,new_day10_measurement
+day10-6b57047c6438937b,100000,50,2,2026,False,False,,new_day10_measurement
+day10-a9f146386a85268d,100000,100,2,2026,True,False,,new_day10_measurement
+day10-1efa57666b39452f,100000,100,2,2026,False,False,,new_day10_measurement
+day10-bdb474d1e9ac3ce0,100000,10,4,42,True,False,,new_day10_measurement
+day10-21ecfe3d272c3901,100000,10,4,42,False,False,,new_day10_measurement
+day10-33a9b4eab500705f,100000,50,4,42,True,False,,new_day10_measurement
+day10-e36f225e98401ab7,100000,50,4,42,False,False,,new_day10_measurement
+day10-6c861637d4976809,100000,100,4,42,True,False,,new_day10_measurement
+day10-cc03e5737a8a9b50,100000,100,4,42,False,False,,new_day10_measurement
+day10-6bbd87887e5fa184,100000,10,4,123,True,False,,new_day10_measurement
+day10-70499b5a864c2127,100000,10,4,123,False,False,,new_day10_measurement
+day10-bcd0437c77cd29bc,100000,50,4,123,True,False,,new_day10_measurement
+day10-28b0be6b73a178a3,100000,50,4,123,False,False,,new_day10_measurement
+day10-a27124bb6f85bdc6,100000,100,4,123,True,False,,new_day10_measurement
+day10-58c5fd240d4bdb42,100000,100,4,123,False,False,,new_day10_measurement
+day10-f133d4ab94c14f0c,100000,10,4,2026,True,False,,new_day10_measurement
+day10-db28844a6b7f827f,100000,10,4,2026,False,False,,new_day10_measurement
+day10-e8dda6054914a4ba,100000,50,4,2026,True,False,,new_day10_measurement
+day10-b2b3cf225a78d48c,100000,50,4,2026,False,False,,new_day10_measurement
+day10-54bacaff3793f6b1,100000,100,4,2026,True,False,,new_day10_measurement
+day10-53fd4b4287c685b6,100000,100,4,2026,False,False,,new_day10_measurement
+day10-781013cc623799ce,100000,10,26,42,True,True,/workspaces/string-search-project/results/length_stage_C/length_stage_C_20261207T015138Z_664d4d55,new_day10_measurement; day7 raw remains separate
+day10-3973f32e07804715,100000,10,26,42,False,False,,new_day10_measurement
+day10-c5f4296ed4771e7b,100000,50,26,42,True,True,/workspaces/string-search-project/results/length_stage_C/length_stage_C_20261207T015138Z_664d4d55,new_day10_measurement; day7 raw remains separate
+day10-c228e8cf13866e62,100000,50,26,42,False,False,,new_day10_measurement
+day10-82d4ae02169fa58a,100000,100,26,42,True,True,/workspaces/string-search-project/results/length_stage_C/length_stage_C_20261207T015138Z_664d4d55,new_day10_measurement; day7 raw remains separate
+day10-a3762830f0ebd547,100000,100,26,42,False,False,,new_day10_measurement
+day10-8d3b2bcd6787e5d2,100000,10,26,123,True,True,/workspaces/string-search-project/results/length_stage_C/length_stage_C_20261207T015138Z_664d4d55,new_day10_measurement; day7 raw remains separate
+day10-6b6eccf1aba122c9,100000,10,26,123,False,False,,new_day10_measurement
+day10-939d86d7de9d2667,100000,50,26,123,True,True,/workspaces/string-search-project/results/length_stage_C/length_stage_C_20261207T015138Z_664d4d55,new_day10_measurement; day7 raw remains separate
+day10-d2a2ff6569f6a599,100000,50,26,123,False,False,,new_day10_measurement
+day10-5f683bd6c2931f00,100000,100,26,123,True,True,/workspaces/string-search-project/results/length_stage_C/length_stage_C_20261207T015138Z_664d4d55,new_day10_measurement; day7 raw remains separate
+day10-3b02859667000434,100000,100,26,123,False,False,,new_day10_measurement
+day10-608964784864efa2,100000,10,26,2026,True,True,/workspaces/string-search-project/results/length_stage_C/length_stage_C_20261207T015138Z_664d4d55,new_day10_measurement; day7 raw remains separate
+day10-6fbf626d2a935cf5,100000,10,26,2026,False,False,,new_day10_measurement
+day10-3df951c621885c16,100000,50,26,2026,True,True,/workspaces/string-search-project/results/length_stage_C/length_stage_C_20261207T015138Z_664d4d55,new_day10_measurement; day7 raw remains separate
+day10-d16c0b36e0a22710,100000,50,26,2026,False,False,,new_day10_measurement
+day10-dc8e08d9d277b9cb,100000,100,26,2026,True,True,/workspaces/string-search-project/results/length_stage_C/length_stage_C_20261207T015138Z_664d4d55,new_day10_measurement; day7 raw remains separate
+day10-e715eb1a70d6a7d4,100000,100,26,2026,False,False,,new_day10_measurement
+day10-c34867f8f24b3192,100000,10,128,42,True,False,,new_day10_measurement
+day10-80b23ec77df6bc73,100000,10,128,42,False,False,,new_day10_measurement
+day10-a8dfcabed06c736d,100000,50,128,42,True,False,,new_day10_measurement
+day10-59e4cb0ae695b0bc,100000,50,128,42,False,False,,new_day10_measurement
+day10-81fdf06d913b1ddc,100000,100,128,42,True,False,,new_day10_measurement
+day10-88654f78c15ed23a,100000,100,128,42,False,False,,new_day10_measurement
+day10-0cdaae5905ad8035,100000,10,128,123,True,False,,new_day10_measurement
+day10-0f6a8f074072df42,100000,10,128,123,False,False,,new_day10_measurement
+day10-20950c354517f6ca,100000,50,128,123,True,False,,new_day10_measurement
+day10-a9fbdd9ad3bbbb2b,100000,50,128,123,False,False,,new_day10_measurement
+day10-3c08133478fe1cc7,100000,100,128,123,True,False,,new_day10_measurement
+day10-bd57b0ed950bee41,100000,100,128,123,False,False,,new_day10_measurement
+day10-abbc2d45d26097db,100000,10,128,2026,True,False,,new_day10_measurement
+day10-c5e7b3540f6bb053,100000,10,128,2026,False,False,,new_day10_measurement
+day10-11217b4e416f612d,100000,50,128,2026,True,False,,new_day10_measurement
+day10-f38e0e19e3c2128e,100000,50,128,2026,False,False,,new_day10_measurement
+day10-5185fc44769fc807,100000,100,128,2026,True,False,,new_day10_measurement
+day10-f0ab6925d0d610a9,100000,100,128,2026,False,False,,new_day10_measurement

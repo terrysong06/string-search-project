@@ -275,6 +275,8 @@ class Day10RunnerSmokeTests(unittest.TestCase):
             self.assertTrue((analysis / "memory_ranges.csv").exists())
             self.assertTrue((analysis / "break_even_analysis.csv").exists())
             self.assertTrue((analysis / "alphabet_winners.csv").exists())
+            validation = json.loads((analysis / "validation.json").read_text())
+            self.assertIn("all_stage_data_valid", validation)
 
 
 if __name__ == "__main__":

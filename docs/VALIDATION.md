@@ -111,3 +111,25 @@ main 42개 조건의 입력은 결정식으로 재구성하고 독립 slicing or
 원본 raw에서 요약 통계도 독립 재계산했다. main 378행과 BM rule 252행에 대해 평균, 중앙값, 표본 표준편차, type-7 Q1/Q3, IQR, CV 및 speedup의 모든 필드가 원본 summary와 일치했다. Stage A–C 각각 12조건, Stage D `m=5,10` 6조건만 완료했으며 `n=1,000,000,m=50/100`의 여섯 조건은 미실행이다. GitHub 이슈 #8의 네 완료 조건은 재현 가능한 입력 규칙, independent reference 정답 일치, 비교·시간 반복 데이터와 통계 저장, 이론/실측 분리 문서화이며 48조건 전부 실행을 요구하지 않는다. 미실행 조건은 완료로 표시하지 않는다.
 
 실험 구현 테스트에는 반복 입력 생성, 작은 입력에서 이론 비교 수와 계측 비교 수의 일치, BM 기본·controlled 분석 분리 및 stage summary의 행 순서 독립 재계산 사례를 추가했다. 마지막 fixture 수정 뒤 `python3 -m unittest discover -s tests -v`는 63개 중 62개 통과, 기존 장시간 stress test 1개는 기본 설정대로 skip됐다. `python3 -m compileall -q src experiments tests`, `git diff --check`, `git diff --cached --check` 및 README/docs 상대 링크 검사도 통과했다. 기존 stress test를 삭제하거나 약화하지 않았으며 본 작업에서 stress test는 별도 실행하지 않았다.
+
+## DAY 10 전처리·메모리·재사용·알파벳 검증
+
+DAY 10 측정 코드는 사전 커밋 `4ec2033223b2f5f1ce0852cba2a5212b1769c217`에서 고정했다. 사용자가 Codespaces 재시작 후 요청한 진행상태 확인에서 기존 Stage A–D 결과를 다시 실행하지 않고 파일·행 수·메타데이터와 실행 중 프로세스 부재를 확인했다. A–C 원본 source SHA-256은 측정 커밋의 Git blob과 일치했다. D는 두 n stage 각각 69개 측정/3개 impossible-absence 조건, 4,140 raw/207 count/621 summary 행을 보존했다.
+
+최종 감사 분석은 [`results/day10_analysis/day10_analysis_20261210T020908Z_0229f840/validation.json`](../results/day10_analysis/day10_analysis_20261210T020908Z_0229f840/validation.json)에 있다. `day10_analysis_20261210T015740Z_18b4228a`와 `day10_analysis_20261210T020243Z_c1abc546`는 validation 파일이 없는 불완전한 초기 분석 시도이고, `020257Z` 및 `020420Z`는 이전 validator 통과 스냅샷이다. 모두 보존했으며 보고서와 결론에는 최신 `020908Z`를 기준으로 사용한다. 분석기 교정 및 재검증 과정은 이들 분석 디렉터리만 추가로 만들었고 측정 raw 파일은 보존했다.
+
+| 검증 항목 | 실제 검증 |
+| --- | --- |
+| Stage A | 48 patterns, 2,880 raw rows, 144 count/summary rows; 알고리즘/케이스 그룹 144개 각각 20회 iteration 1–20 |
+| Stage B | 1,320 memory rows, 264 phase/case/algorithm 그룹 각각 5회; 792 summary 행의 7,920 통계 필드 전부 raw에서 재계산 일치 |
+| Stage C | 완료 315 batch-strategy 그룹 각각 20회; 6,300 raw, 315 counts, 1,260 summary 행; 예산 미실행 9개는 measured condition과 중복되지 않음 |
+| Stage D | 측정 138 조건 × 3 알고리즘 × 20회 = 8,280 rows; summary 1,242행 재계산 및 입력 hash 재생 통과 |
+| 입력/정답 | A pattern 생성, B search 입력, C 100개 목록 및 순서/hash, D 텍스트/패턴의 seeded 재생; presence/absence independent reference |
+| 알고리즘/전처리 | 재사용 전략별 preprocessing count·comparison counts; 검색 전후 KMP/BM table fingerprint 불변 |
+| 메모리 계측 | 각 trial `tracemalloc` 중지, GC enabled state 전후 동일; memory runner에서 시간 측정 미수행 |
+| provenance | A–C 측정 소스 hash와 premeasurement commit blob 일치; D day10 runner/hash 일치 |
+| 요약 | A–D saved summary의 raw 재계산 평균·중앙값·표본 SD·Q1/Q3·IQR·CV 및 benchmark speedup 누락/차이 0 |
+
+알파벳 크기 2, 패턴 길이 10의 미존재 조건 6개는 각 텍스트의 모든 가능한 `2^10=1,024` 후보를 전수 열거해 전부 나타남을 확인했다. 이를 단순 1,000회 후보 탐색 실패와 동일하게 취급하지 않았으며, 입력 알파벳을 바꾸거나 외부 문자를 쓰지 않았다. Stage C의 9개 R batch는 사전 선언 예산으로 미실행했다. 어떤 경우도 결과를 추정치로 대체하지 않았다.
+
+DAY 10 테스트 추가분은 `tests/test_day10.py`의 13개 테스트다. 기존 알고리즘 전수·무작위·경계 테스트를 유지한다. 최종 일반 테스트 결과, `compileall`, `git diff --check` 결과는 개발 기록에 갱신한다. tracemalloc은 Python 추적 할당만 반영하므로 해당 수치를 RSS로 해석하지 않으며 결과 리스트의 retained 추가 할당도 리스트 단독 `sys.getsizeof`와 혼동하지 않는다.

@@ -265,7 +265,7 @@ GitHub 이슈 #8의 네 완료 조건은 (1) 재생 가능한 반복 입력 정�
 
 최종 검증에서 `python3 -m unittest discover -s tests -v`는 63개 테스트 중 62개 통과, 기존 장시간 stress test 1개는 기본 설정대로 skip됐다. `python3 -m compileall -q src experiments tests`, `git diff --check`, `git diff --cached --check`, README 및 docs 상대 Markdown 링크 검사도 통과했다. Stress test는 이 작업에서 별도로 실행하지 않았다.
 
-모든 일치 위치를 반환하는 계약에서 결과 목록 자체의 공간·추가 생성 비용은 `O(k)`이며 `k`는 해당 입력의 일치 개수다. 이는 별도 메모리 계측이 아니라 결과 크기와 검색 시간에 포함된 목록 생성 비용이다. 현재 BM 구현에는 Galil Rule이 없어 완전 일치/주기 입력의 이미 확인한 겹침을 재사용하지 않는다. 한 개의 플랫폼과 실행 환경, 20회 반복, deterministic main input, BM rule별 단일 fixed seed, 일부 Stage D 미실행은 연구 한계다. CV/순위는 통계적 유의성 검정이나 다른 하드웨어의 결과가 아니다.
+모든 일치 위치를 반환하는 계약에서 결과 목록 자체의 공간·추가 생성 비용은 `O(k)`이며 `k`는 해당 입력의 일치 개수다. DAY 8 자체에는 별도 메모리 계측이 없었으나 DAY 10에서 반복 완전 일치 등 대표 조건의 결과 유지 메모리와 peak 추가 할당을 별도로 측정했다. 그 tracemalloc 수치는 RSS가 아니며 DAY 8의 raw 결과나 실행시간을 바꾸지 않는다. 현재 BM 구현에는 Galil Rule이 없어 완전 일치/주기 입력의 이미 확인한 겹침을 재사용하지 않는다. 한 개의 플랫폼과 실행 환경, 20회 반복, deterministic main input, BM rule별 단일 fixed seed, 일부 Stage D 미실행은 연구 한계다. 재사용 전략과 출력 리스트 메모리의 상세 결과는 [DAY 10 기록](PREPROCESSING_MEMORY_EXPERIMENTS.md)에 있다. CV/순위는 통계적 유의성 검정이나 다른 하드웨어의 결과가 아니다.
 
 최종 DAY 8 재현 결과는 [`results/repetitive_analysis_20261208T015748Z_c05e471d/`](../results/repetitive_analysis_20261208T015748Z_c05e471d/)의 `theory_comparison.csv`, `repetitive_summary.csv`, `bm_rule_comparison.csv`, `day7_comparison.csv`, `analysis.json`에 있다. 각 stage와 BM 규칙 결과 폴더는 별도 보존하며 raw, counts, summary, metadata, cases를 덮어쓰지 않는다.
 

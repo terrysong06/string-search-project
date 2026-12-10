@@ -208,3 +208,15 @@ DAY 8은 본 프로토콜의 시간/계측 분리, 타이머 구간, 독립 결�
 DAY 8의 metadata `input_seed_policy`는 기존 공통 필드 문구를 유지해 “data_seed plus case index”로 표시한다. main 입력은 난수를 사용하지 않는 명시적 반복 생성이고, BM random 입력은 case 설정에 직접 지정한 seed를 사용한다. 실제 `cases.json`의 입력 seed/해시 재생과 `metadata.configuration`을 기준으로 해석하며 generic 정책 문구를 deterministic main 입력에 대한 난수 사용 증거로 해석하지 않는다.
 
 DAY 8 결과를 최종 반영하기 전 원본 CSV를 읽는 별도 감사 스크립트로 raw 요약을 다시 계산했다. 평균·중앙값·표본 표준편차·type-7 Q1/Q3·IQR·CV 및 Naive speedup이 main 378개와 규칙 실험 252개 summary 행 모두에서 일치했고, 모든 시간 그룹의 iteration은 1–20이며 warmup 3회는 raw에 없다. 계측 126행의 이론 비교 수 discrepancy는 0이었다. 반복 주기 pattern 길이가 홀수/짝수일 때 `N=n-m+1`의 parity에 따라 match count가 달라지는 점과 BM의 규칙별 완전 일치 이동은 [DAY 8 보고서](REPETITIVE_EXPERIMENTS.md)에 설명한다.
+
+## DAY 10 전처리·메모리·재사용 프로토콜
+
+DAY 10은 기존 일반 검색 벤치마크와 행 단위 의미가 다른 실행기를 `experiments/day10.py`에 분리했다. Stage A는 KMP와 BM 전처리 API를 batch로 반복하고, 매 표본의 ns를 batch size로 나눈다. batch size는 `min(1000,max(1,ceil(5000/m)))`이며 워밍업 3회와 측정 20회를 유지한다. Naive 전처리는 구조적 0이고 타이머 호출을 하지 않는다. 비교 계측은 시간과 별도다.
+
+Stage B는 timing runner와 분리된 프로세스 실행에서 `tracemalloc.start(1)`, baseline/reset peak, 측정, `finally: stop()` 순서를 따른다. 입력·독립 oracle 및 재사용 테이블은 해당 phase의 추적 밖에서 준비한다. 메모리는 독립 5회이며 GC를 수집하되 기존 enabled 상태를 변경하지 않는다. 반환 리스트가 살아 있는 retained 추가량과 phase peak를 기록하지만 tracemalloc 수치는 프로세스 RSS가 아니며, `result_list_bytes`는 정확히 분리한 리스트 객체 크기가 아니라 결과가 유지되는 동안 관찰된 retained 추가량의 복제 열이다.
+
+Stage C의 한 표본은 R개 텍스트 검색 batch다. 공통 패턴과 미리 만든 텍스트 목록의 동일 접두 구간을 다섯 전략에 적용하고, 재사용 전략은 최초 P를 batch 총시간에 포함한다. 비교 횟수·이동 계측은 일반 검색시간과 분리한다. 무작위 텍스트 목록은 독립 입력이고 deterministic 반복 유형은 같은 텍스트 내용이 반복되는 목록임을 manifest에 표기한다. warmups 3회·측정 20회이며 사전 예산을 넘는 조건은 기록 후 제외한다. 전체 batch wall time에는 결과 정답 검사와 테이블 fingerprint 확인 등 harness 경로도 포함한다.
+
+Stage D는 DAY 7 생성기의 U+0100 연속 문자 알파벳 및 Python `random.Random(seed)` 규칙을 따른다. `(n, alphabet size, seed)` 텍스트를 모든 m/존재성 케이스에서 공유하고 입력 seed 42/123/2026, 실행 순서 seed 2026을 사용한다. 동일 알파벳 부재 후보는 최대 1,000개를 확인하고, 크기 2·m=10처럼 전체 후보가 최대 100,000개면 가능한 패턴 전체를 열거해 부재 불가능을 증명할 수 있는 경우와 단순 후보 실패를 구분한다.
+
+측정 코드·설정·알고리즘 source SHA-256을 기록한 사전 커밋 `4ec2033223b2f5f1ce0852cba2a5212b1769c217` 이후 stage 실행을 시작했다. Stage A–C의 시간/메모리 지표는 서로 다른 runner로 순차 실행했고, Stage D는 n=10,000의 비용을 실제 확인한 뒤 n=100,000을 별도 실행했다. 원본 summary 및 입력 hash, row/iteration completeness와 미실행 condition manifest는 [DAY 10 기록](PREPROCESSING_MEMORY_EXPERIMENTS.md) 및 해당 결과의 `validation.json`에 있다.

@@ -1,0 +1,42 @@
+{
+  "input_result_directories": {
+    "preprocessing": "/workspaces/string-search-project/results/preprocessing/day10_preprocessing_20261210T013112Z_3fa351a2",
+    "memory": "/workspaces/string-search-project/results/memory/day10_memory_20261210T013433Z_9e9256cb",
+    "reuse": "/workspaces/string-search-project/results/reuse/day10_reuse_20261210T014247Z_7380675a",
+    "alphabet": [
+      "/workspaces/string-search-project/results/alphabet/day10_alphabet_20261210T015315Z_f91cf5da",
+      "/workspaces/string-search-project/results/alphabet/day10_alphabet_20261210T015426Z_5582ff1c"
+    ]
+  },
+  "input_file_sha256": {
+    "/workspaces/string-search-project/results/preprocessing/day10_preprocessing_20261210T013112Z_3fa351a2/counts.csv": "ac61f142ea24e2a7ed25ac58c92227064bc7d00f959d7c1cc276ee7f28a8c40b",
+    "/workspaces/string-search-project/results/preprocessing/day10_preprocessing_20261210T013112Z_3fa351a2/summary.csv": "402feaeaac1acb847982cae4d47d433fb4e0335aae64b1a2d4374726d28ed152",
+    "/workspaces/string-search-project/results/preprocessing/day10_preprocessing_20261210T013112Z_3fa351a2/metadata.json": "962bf5666ae198c885e19dffe54e8b433837122a94fdd0d540939ca3d3dbf877",
+    "/workspaces/string-search-project/results/preprocessing/day10_preprocessing_20261210T013112Z_3fa351a2/cases.json": "fb76ed858c4f17aa0004daa28eb1d831e82a6d9fdaf265d2f1af720593c2e226",
+    "/workspaces/string-search-project/results/preprocessing/day10_preprocessing_20261210T013112Z_3fa351a2/raw.csv": "56238f46be2902e9f665d99a59153539c09874fcb471899b2855f2122943abb1",
+    "/workspaces/string-search-project/results/memory/day10_memory_20261210T013433Z_9e9256cb/memory_raw.csv": "b8ec900e4700e5f013f0f157aca7995df4ae0cc856d4d0d9f7ddfcb89c521cc2",
+    "/workspaces/string-search-project/results/memory/day10_memory_20261210T013433Z_9e9256cb/memory_summary.csv": "1b72826e78435980647dc13668eeb2ef34b94e46c3610b285c37e1d25cf2008f",
+    "/workspaces/string-search-project/results/memory/day10_memory_20261210T013433Z_9e9256cb/metadata.json": "a6b848d600bde1ef0e06f9453d927903e4a9a748faa2056d811640514424c536",
+    "/workspaces/string-search-project/results/memory/day10_memory_20261210T013433Z_9e9256cb/cases.json": "72f7965f30d868e83b9c93306d5d9df969e735d2684738dedf63dbaa57320042",
+    "/workspaces/string-search-project/results/reuse/day10_reuse_20261210T014247Z_7380675a/counts.csv": "8b228735bb452d169eea803c34b7959b68a1ac0f5b7a18adb13199c02aa5f948",
+    "/workspaces/string-search-project/results/reuse/day10_reuse_20261210T014247Z_7380675a/summary.csv": "631bc476a358f47cc5080043abad52ab957578f43321e58b5def7f42b890c4dd",
+    "/workspaces/string-search-project/results/reuse/day10_reuse_20261210T014247Z_7380675a/unrun.csv": "970c86f2124542b8c12e8a91e3ea50244d78469312f62d0a061ba6bd3cabf43b",
+    "/workspaces/string-search-project/results/reuse/day10_reuse_20261210T014247Z_7380675a/metadata.json": "d0117fa8307bcb37585180882563a4bf3eea76887ea5e3588de17b9b2f38343c",
+    "/workspaces/string-search-project/results/reuse/day10_reuse_20261210T014247Z_7380675a/cases.json": "95003e0e3398ce7114d9a928713acb02cf9555882ad8fb956cb28faa530afb99",
+    "/workspaces/string-search-project/results/reuse/day10_reuse_20261210T014247Z_7380675a/raw.csv": "fe936b2da4faea908977569f36fbf928423329c27c02d632f882c24b2f3f5fd0",
+    "/workspaces/string-search-project/results/alphabet/day10_alphabet_20261210T015315Z_f91cf5da/counts.csv": "e107995b56e1255f0cb71625bf732aaf0f02ea54b75a3d92097332dec01b986d",
+    "/workspaces/string-search-project/results/alphabet/day10_alphabet_20261210T015315Z_f91cf5da/summary.csv": "629fae238b537aab0367886e80bdd001207818b601111beaa66cc905071b4cbc",
+    "/workspaces/string-search-project/results/alphabet/day10_alphabet_20261210T015315Z_f91cf5da/unrun.csv": "2ea7e0dfa3ac5ea736fd44578148ef17da8eda9c879d4de6c4ff6d9ec6aa3fc2",
+    "/workspaces/string-search-project/results/alphabet/day10_alphabet_20261210T015315Z_f91cf5da/metadata.json": "3a672d5c5b1e25acd3fd4c554f8643c96d2e29dada1f05dbd7f25ff42e99f90b",
+    "/workspaces/string-search-project/results/alphabet/day10_alphabet_20261210T015315Z_f91cf5da/cases.json": "163006cc4268bb5d8708dfc775d539197d3f736a62699bb059d51264b8cae7b7",
+    "/workspaces/string-search-project/results/alphabet/day10_alphabet_20261210T015315Z_f91cf5da/raw.csv": "62c2cc32db893e233e995c9bcabbd8b781a9d07d37f4dbf268413434bdc20598",
+    "/workspaces/string-search-project/results/alphabet/day10_alphabet_20261210T015426Z_5582ff1c/counts.csv": "b0fbc52a66c38acba0d4718a960f4ad5bbdd73ddd41cf2fc3756c61b45b40493",
+    "/workspaces/string-search-project/results/alphabet/day10_alphabet_20261210T015426Z_5582ff1c/summary.csv": "8acba549c0287662ccd4d1bb95502ea291b6ee6a773d1bf25224d5cd2c1a63b5",
+    "/workspaces/string-search-project/results/alphabet/day10_alphabet_20261210T015426Z_5582ff1c/unrun.csv": "98b3d786302f60906b7ba3e0378133a6fe4e60f09ef31a06081140181e9ea7c0",
+    "/workspaces/string-search-project/results/alphabet/day10_alphabet_20261210T015426Z_5582ff1c/metadata.json": "5a79b95a8f9dc014c40b640cfa24db8c95e86a18d5e9fb4308278329631722dc",
+    "/workspaces/string-search-project/results/alphabet/day10_alphabet_20261210T015426Z_5582ff1c/cases.json": "5e87f8749eb9dc3eadd5dc284a695bd7c39adcd4ab6a61e71da8ffaad4c21485",
+    "/workspaces/string-search-project/results/alphabet/day10_alphabet_20261210T015426Z_5582ff1c/raw.csv": "d16ae72eeb09755e46a9beeff4c04d9207aa34c1c0fa6e7b3452509a7f544e3c"
+  },
+  "python_version": "3.14.2 (main, Oct 28 2026, 19:03:49) [GCC 13.3.0]",
+  "analysis_scope": "recomputed summaries from preserved raw CSV; model predictions are explicitly separate from measurements"
+}

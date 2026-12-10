@@ -1,0 +1,10 @@
+case_id,search_count,status,projected_seconds,budget_seconds,reason
+repeated_full_match_n10000_m100_s42_R100,100,not_run_budget,342.12623625,60.0,R=1 measured batch medians projected above the predeclared per-condition time budget
+repeated_last_character_mismatch_n10000_m100_s42_R100,100,not_run_budget,132.43795945,60.0,R=1 measured batch medians projected above the predeclared per-condition time budget
+periodic_present_n10000_m100_s42_R100,100,not_run_budget,174.40265545,60.0,R=1 measured batch medians projected above the predeclared per-condition time budget
+repeated_full_match_n10000_m1000_s42_R10,10,not_run_budget,343.43431295,60.0,R=1 measured batch medians projected above the predeclared per-condition time budget
+repeated_full_match_n10000_m1000_s42_R100,100,not_run_budget,3434.3431295,60.0,R=1 measured batch medians projected above the predeclared per-condition time budget
+repeated_last_character_mismatch_n10000_m1000_s42_R10,10,not_run_budget,117.48428083,60.0,R=1 measured batch medians projected above the predeclared per-condition time budget
+repeated_last_character_mismatch_n10000_m1000_s42_R100,100,not_run_budget,1174.8428083,60.0,R=1 measured batch medians projected above the predeclared per-condition time budget
+periodic_present_n10000_m1000_s42_R10,10,not_run_budget,169.97891733,60.0,R=1 measured batch medians projected above the predeclared per-condition time budget
+periodic_present_n10000_m1000_s42_R100,100,not_run_budget,1699.7891733,60.0,R=1 measured batch medians projected above the predeclared per-condition time budget

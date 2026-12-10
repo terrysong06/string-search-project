@@ -1,0 +1,70 @@
+{
+  "run_id": "day10_reuse_20261210T014247Z_7380675a",
+  "started_at_utc": "2026-12-10T01:42:47.600193+00:00",
+  "configuration": {
+    "name": "day10_reuse",
+    "purpose": "day_10_repeated_search_and_preprocessing_reuse",
+    "data_seed": 42,
+    "order_seed": 2026,
+    "warmups": 3,
+    "repetitions": 20,
+    "search_counts": [
+      1,
+      10,
+      100
+    ],
+    "text_lengths": [
+      10000
+    ],
+    "pattern_lengths": [
+      10,
+      100,
+      1000
+    ],
+    "input_types": [
+      "random26_present",
+      "random26_absent",
+      "random4_present",
+      "random4_absent",
+      "repeated_full_match",
+      "repeated_last_character_mismatch",
+      "periodic_present",
+      "periodic_absent"
+    ],
+    "max_text_list_length": 100,
+    "max_projected_condition_seconds": 60
+  },
+  "warmups": 3,
+  "repetitions": 20,
+  "provenance": {
+    "commit": "4ec2033223b2f5f1ce0852cba2a5212b1769c217",
+    "working_tree_status_at_start": "?? results/memory/\n?? results/preprocessing/\n?? results/reuse/",
+    "source_sha256": {
+      "experiments/day10.py": "1021a4ba39dcc2e46a727c9b5ff7e31d3d3a443049f03eb32a575a14ba700d14",
+      "src/kmp.py": "1a8635bd40cc58bf8097ce30afc6933deda9b178b1d81e7006650ba0dc25dad1",
+      "src/boyer_moore.py": "ae04ecc5bd53690b71c980b0588338f69b306ba1b549b490c083b1ccd1b58e38",
+      "src/naive.py": "db55becbdaa07115f3ee970f8b760cf2d5fde533e2826412da3c745cb2f28f53"
+    },
+    "configuration_file": "/workspaces/string-search-project/configs/reuse_experiment.json",
+    "configuration_sha256": "189c43d67ab66ffa7ce7ef8ad4742e018cd55bad13d8e459da85c05a0a82e455",
+    "python_version": "3.14.2 (main, Oct 28 2026, 19:03:49) [GCC 13.3.0]",
+    "implementation": "CPython",
+    "platform": "Linux-6.8.0-1070-azure-x86_64-with-glibc2.39",
+    "timer": {
+      "function": "time.perf_counter_ns",
+      "resolution_seconds": 1e-09
+    }
+  },
+  "stage": "C",
+  "runner_elapsed_seconds": 560.203726758,
+  "input_group_count": 24,
+  "generation_failure_count": 0,
+  "raw_rows": 6300,
+  "count_rows": 315,
+  "unrun_conditions": 9,
+  "unit": "one complete R-text search batch per timing sample",
+  "predeclared_budget_seconds_per_condition": 60.0,
+  "budget_projection": "sum of strategy R=1 total medians times target R times (warmups + repetitions)",
+  "random_text_lists_are_independent": true,
+  "repetitive_lists_are_duplicate_text_references": "case metadata flags this explicitly"
+}

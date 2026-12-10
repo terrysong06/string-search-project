@@ -12,12 +12,453 @@ import sys
 from typing import Sequence
 
 from experiments.benchmark_stats import summarize_values
-from experiments.day10 import _result_dir, _sha256, _write_csv
+from experiments.day10 import (
+    _alphabet_case,
+    _make_memory_case_records,
+    _make_reuse_case,
+    _pattern_cases,
+    _result_dir,
+    _sha256,
+    _write_csv,
+)
 
 
 def _read_csv(path: Path) -> list[dict[str, str]]:
     with path.open(newline="", encoding="utf-8") as file:
         return list(csv.DictReader(file))
+
+
+_STAT_FIELDS = (
+    "sample_count", "mean", "median", "sample_stddev", "minimum", "maximum",
+    "q1", "q3", "iqr", "cv",
+)
+
+
+def _validate_stats(expected: dict[str, object], saved: dict[str, str]) -> int:
+    mismatches = 0
+    for field in _STAT_FIELDS:
+        actual_value = saved.get(field, "")
+        expected_value = expected[field]
+        if expected_value is None:
+            mismatches += actual_value not in ("", None)
+        elif actual_value in ("", None) or not math.isclose(
+            float(actual_value), float(expected_value), rel_tol=1e-12, abs_tol=1e-9
+        ):
+            mismatches += 1
+    return mismatches
+
+
+def _validate_shared_summary(
+    raw: list[dict[str, str]],
+    saved: list[dict[str, str]],
+    key_fields: tuple[str, ...],
+    value_fields: tuple[str, ...],
+    metric_fields: tuple[str, ...],
+) -> dict[str, object]:
+    grouped: dict[tuple[str, ...], list[dict[str, str]]] = {}
+    for row in raw:
+        grouped.setdefault(tuple(row[field] for field in key_fields), []).append(row)
+    persisted = {
+        (row["group_key"], row["algorithm"], row["metric"]): row for row in saved
+    }
+    missing = 0
+    mismatches = 0
+    checked = 0
+    for key, values in grouped.items():
+        group_key = "|".join(key)
+        algorithm = key[-1]
+        for metric, value_field in zip(metric_fields, value_fields):
+            record = persisted.get((group_key, algorithm, metric))
+            if record is None:
+                missing += 1
+                continue
+            checked += 1
+            stats = summarize_values(float(row[value_field]) for row in values)
+            mismatches += _validate_stats(stats, record)
+    return {
+        "raw_groups": len(grouped),
+        "saved_summary_rows": len(saved),
+        "expected_summary_rows": len(grouped) * len(metric_fields),
+        "missing_rows": missing,
+        "stat_fields_checked": checked * len(_STAT_FIELDS),
+        "stat_field_mismatches": mismatches,
+        "passed": missing == 0 and mismatches == 0 and len(saved) == len(grouped) * len(metric_fields),
+    }
+
+
+def _validate_benchmark_summary(
+    raw: list[dict[str, str]], saved: list[dict[str, str]]
+) -> dict[str, object]:
+    groups: dict[tuple[str, str, str], list[dict[str, str]]] = {}
+    for row in raw:
+        key = (row["case_id"], row["algorithm"])
+        for field in ("preprocessing_ns", "search_ns", "end_to_end_ns"):
+            groups.setdefault((*key, field), []).append(row)
+    persisted = {
+        (row["case_id"], row["algorithm"], row["timing_type"]): row for row in saved
+    }
+    medians: dict[tuple[str, str, str], float] = {
+        key: statistics.median(float(row[key[2]]) for row in values)
+        for key, values in groups.items()
+    }
+    missing = mismatches = checked = 0
+    for key, values in groups.items():
+        record = persisted.get(key)
+        if record is None:
+            missing += 1
+            continue
+        checked += 1
+        stats = summarize_values(float(row[key[2]]) for row in values)
+        mismatches += _validate_stats(stats, record)
+        naive_median = medians.get((key[0], "naive", key[2]))
+        expected_speedup = (
+            naive_median / float(stats["median"])
+            if naive_median is not None and float(stats["median"]) != 0
+            else None
+        )
+        actual_speedup = record.get("speedup_vs_naive", "")
+        checked += 1
+        if expected_speedup is None:
+            mismatches += actual_speedup not in ("", None)
+        elif actual_speedup in ("", None) or not math.isclose(
+            float(actual_speedup), expected_speedup, rel_tol=1e-12, abs_tol=1e-9
+        ):
+            mismatches += 1
+    return {
+        "raw_groups": len(groups),
+        "saved_summary_rows": len(saved),
+        "missing_rows": missing,
+        "stat_fields_checked": checked * (len(_STAT_FIELDS) + 1),
+        "stat_field_mismatches": mismatches,
+        "passed": missing == 0 and mismatches == 0 and len(groups) == len(saved),
+    }
+
+
+def _group_counts(
+    rows: list[dict[str, str]], key_fields: tuple[str, ...]
+) -> dict[str, object]:
+    grouped: dict[tuple[str, ...], list[dict[str, str]]] = {}
+    for row in rows:
+        grouped.setdefault(tuple(row[field] for field in key_fields), []).append(row)
+    lengths = [len(values) for values in grouped.values()]
+    iterations_ok = all(
+        sorted(int(row["iteration"]) for row in values) == list(range(1, len(values) + 1))
+        for values in grouped.values()
+        if "iteration" in values[0]
+    )
+    return {
+        "groups": len(grouped),
+        "rows": len(rows),
+        "minimum_rows_per_group": min(lengths) if lengths else 0,
+        "maximum_rows_per_group": max(lengths) if lengths else 0,
+        "all_iteration_sequences_complete": iterations_ok,
+    }
+
+
+def _check_committed_source(metadata: dict[str, object], source_hashes: dict[str, str]) -> dict[str, object]:
+    recorded = metadata.get("provenance", {}).get("source_sha256", {})
+    expected_commit = metadata.get("provenance", {}).get("commit")
+    current_hashes_match = all(recorded.get(name) == digest for name, digest in source_hashes.items())
+    committed_hashes_match = current_hashes_match
+    if expected_commit:
+        for name, digest in source_hashes.items():
+            import subprocess
+
+            try:
+                blob = subprocess.check_output(
+                    ["git", "show", f"{expected_commit}:{name}"], stderr=subprocess.DEVNULL
+                )
+            except subprocess.CalledProcessError:
+                committed_hashes_match = False
+                continue
+            committed_hashes_match = committed_hashes_match and _sha256(blob) == digest
+    return {
+        "measurement_commit": expected_commit,
+        "recorded_source_hashes_match": current_hashes_match,
+        "measurement_commit_source_hashes_match": committed_hashes_match,
+    }
+
+
+def _validate_results(
+    preprocessing: Path,
+    memory: Path,
+    reuse: Path,
+    alphabet_directories: Sequence[Path],
+) -> dict[str, object]:
+    source_files = (
+        "experiments/day10.py",
+        "src/kmp.py",
+        "src/boyer_moore.py",
+        "src/naive.py",
+    )
+    repository_root = Path(__file__).resolve().parents[1]
+    source_hashes = {
+        name: _sha256((repository_root / name).read_bytes()) for name in source_files
+    }
+    stage_reports: dict[str, object] = {}
+
+    p_meta = json.loads((preprocessing / "metadata.json").read_text(encoding="utf-8"))
+    p_raw = _read_csv(preprocessing / "raw.csv")
+    p_counts = _read_csv(preprocessing / "counts.csv")
+    p_summary = _read_csv(preprocessing / "summary.csv")
+    p_cases = json.loads((preprocessing / "cases.json").read_text(encoding="utf-8"))
+    p_regenerated = _pattern_cases()
+    p_hashes_ok = {
+        row["case_id"]: row["pattern_sha256"] for row in p_cases
+    } == {
+        row["case_id"]: row["pattern_sha256"] for row in p_regenerated
+    }
+    p_groups = _group_counts(p_raw, ("case_id", "algorithm"))
+    p_summary_check = _validate_shared_summary(
+        p_raw,
+        p_summary,
+        ("case_id", "algorithm"),
+        ("ns_per_preprocessing",),
+        ("preprocessing_ns",),
+    )
+    p_naive_ok = all(
+        int(row["preprocessing_ns"]) == 0
+        and row["timer_used"] == "False"
+        and int(row["batch_size"]) == 0
+        for row in p_raw
+        if row["algorithm"] == "naive"
+    )
+    p_stage_complete = (
+        len(p_cases) == 48
+        and len(p_raw) == 48 * 3 * 20
+        and len(p_counts) == 48 * 3
+        and p_hashes_ok
+        and p_naive_ok
+        and p_groups["all_iteration_sequences_complete"]
+        and p_summary_check["passed"]
+    )
+    stage_reports["A_preprocessing"] = {
+        "status": "complete" if p_stage_complete else "incomplete_or_invalid",
+        "case_count": len(p_cases),
+        "raw_rows": len(p_raw),
+        "count_rows": len(p_counts),
+        "raw_groups": p_groups,
+        "summary_recomputed": p_summary_check,
+        "input_hashes_reproduced": p_hashes_ok,
+        "naive_structural_zero_without_timer": p_naive_ok,
+        "source_hashes": _check_committed_source(p_meta, source_hashes),
+        "elapsed_seconds": p_meta.get("runner_elapsed_seconds"),
+    }
+
+    m_meta = json.loads((memory / "metadata.json").read_text(encoding="utf-8"))
+    m_raw = _read_csv(memory / "memory_raw.csv")
+    m_summary = _read_csv(memory / "memory_summary.csv")
+    m_cases = json.loads((memory / "cases.json").read_text(encoding="utf-8"))
+    memory_config = m_meta["configuration"]
+    expected_memory_patterns = _pattern_cases()
+    expected_memory_search = _make_memory_case_records(memory_config)
+    m_case_by_id = {row["case_id"]: row for row in m_cases}
+    memory_hashes_ok = True
+    for row in expected_memory_patterns + expected_memory_search:
+        actual = m_case_by_id.get(row["case_id"])
+        if actual is None:
+            memory_hashes_ok = False
+            continue
+        for field in ("text_sha256", "pattern_sha256"):
+            if field in row and actual.get(field) != row[field]:
+                memory_hashes_ok = False
+    m_groups = _group_counts(m_raw, ("phase", "case_id", "algorithm"))
+    m_summary_check = _validate_shared_summary(
+        m_raw,
+        m_summary,
+        ("phase", "case_id", "algorithm"),
+        ("retained_additional_bytes", "peak_additional_bytes", "result_list_bytes"),
+        ("retained_additional_bytes", "peak_additional_bytes", "result_list_bytes"),
+    )
+    m_trace_ok = all(row["tracemalloc_restored"] == "True" for row in m_raw)
+    m_gc_ok = all(row["gc_enabled_before"] == row["gc_enabled_after"] for row in m_raw)
+    m_stage_complete = (
+        len(m_raw) == 1_320
+        and len(m_cases) == 68
+        and m_groups["minimum_rows_per_group"] == 5
+        and m_groups["maximum_rows_per_group"] == 5
+        and m_summary_check["passed"]
+        and memory_hashes_ok
+        and m_trace_ok
+        and m_gc_ok
+    )
+    stage_reports["B_memory"] = {
+        "status": "complete" if m_stage_complete else "incomplete_or_invalid",
+        "case_records": len(m_cases),
+        "raw_rows": len(m_raw),
+        "summary_rows": len(m_summary),
+        "raw_groups": m_groups,
+        "summary_recomputed": m_summary_check,
+        "input_hashes_reproduced": memory_hashes_ok,
+        "tracemalloc_restored_every_trial": m_trace_ok,
+        "gc_state_preserved_every_trial": m_gc_ok,
+        "source_hashes": _check_committed_source(m_meta, source_hashes),
+        "elapsed_seconds": m_meta.get("runner_elapsed_seconds"),
+    }
+
+    r_meta = json.loads((reuse / "metadata.json").read_text(encoding="utf-8"))
+    r_raw = _read_csv(reuse / "raw.csv")
+    r_counts = _read_csv(reuse / "counts.csv")
+    r_summary = _read_csv(reuse / "summary.csv")
+    r_unrun = _read_csv(reuse / "unrun.csv")
+    r_cases = json.loads((reuse / "cases.json").read_text(encoding="utf-8"))
+    reuse_config = r_meta["configuration"]
+    r_reproduced = [
+        _make_reuse_case(
+            int(n), int(m), str(kind), int(reuse_config["data_seed"]),
+            int(reuse_config["max_text_list_length"]),
+        )
+        for n in reuse_config["text_lengths"]
+        for m in reuse_config["pattern_lengths"]
+        for kind in reuse_config["input_types"]
+    ]
+    r_case_by_id = {row["case_id"]: row for row in r_cases}
+    r_hashes_ok = True
+    for expected in r_reproduced:
+        actual = r_case_by_id.get(expected["case_id"])
+        if actual is None or any(
+            actual.get(field) != expected[field]
+            for field in (
+                "pattern_sha256", "text_sha256s", "text_list_sha256",
+                "duplicate_text_list", "match_counts",
+            )
+        ):
+            r_hashes_ok = False
+    r_groups = _group_counts(r_raw, ("condition_id", "strategy"))
+    r_summary_check = _validate_shared_summary(
+        r_raw,
+        r_summary,
+        ("condition_id", "strategy"),
+        (
+            "preprocessing_ns", "preprocessed_search_ns", "total_execution_ns",
+            "amortized_total_ns_per_search",
+        ),
+        (
+            "preprocessing_ns", "preprocessed_search_ns", "total_execution_ns",
+            "amortized_total_ns_per_search",
+        ),
+    )
+    r_unrun_conditions = {row["case_id"] for row in r_unrun}
+    r_measured_conditions = {row["condition_id"] for row in r_raw}
+    no_overlap = not (r_unrun_conditions & r_measured_conditions)
+    r_stage_complete = (
+        len(r_cases) == 24
+        and len(r_raw) == 6_300
+        and len(r_counts) == 315
+        and len(r_unrun) == 9
+        and r_groups["minimum_rows_per_group"] == 20
+        and r_groups["maximum_rows_per_group"] == 20
+        and r_summary_check["passed"]
+        and r_hashes_ok
+        and no_overlap
+    )
+    stage_reports["C_reuse"] = {
+        "status": "complete_with_predeclared_omissions" if r_stage_complete else "incomplete_or_invalid",
+        "input_groups": len(r_cases),
+        "raw_rows": len(r_raw),
+        "count_rows": len(r_counts),
+        "summary_rows": len(r_summary),
+        "unrun_rows": len(r_unrun),
+        "raw_groups": r_groups,
+        "summary_recomputed": r_summary_check,
+        "input_lists_reproduced": r_hashes_ok,
+        "unrun_conditions_do_not_overlap_measured": no_overlap,
+        "source_hashes": _check_committed_source(r_meta, source_hashes),
+        "elapsed_seconds": r_meta.get("runner_elapsed_seconds"),
+    }
+
+    alphabet_reports = []
+    for directory in alphabet_directories:
+        a_meta = json.loads((directory / "metadata.json").read_text(encoding="utf-8"))
+        a_raw = _read_csv(directory / "raw.csv")
+        a_counts = _read_csv(directory / "counts.csv")
+        a_summary = _read_csv(directory / "summary.csv")
+        a_unrun = _read_csv(directory / "unrun.csv")
+        a_cases = json.loads((directory / "cases.json").read_text(encoding="utf-8"))
+        a_config = json.loads(
+            Path(a_meta["configuration_file"]).read_text(encoding="utf-8")
+        )
+        selected_n = a_meta["day10"]["selected_text_lengths"]
+        regenerated: dict[tuple[int, int, int, int, bool], tuple[object, dict[str, object]]] = {}
+        for n in selected_n:
+            for alphabet_size in a_config["alphabet_sizes"]:
+                for seed in a_config["input_seeds"]:
+                    for m in a_config["pattern_lengths"]:
+                        for present in (True, False):
+                            case, record = _alphabet_case(
+                                int(n), int(m), int(alphabet_size), int(seed), present
+                            )
+                            regenerated[(int(n), int(m), int(alphabet_size), int(seed), present)] = (
+                                case, record
+                            )
+        a_hashes_ok = True
+        a_measured = 0
+        for row in a_cases:
+            key = (
+                int(row["n"]), int(row["m"]),
+                int(row["configured_alphabet_size"]), int(row["seed"]),
+                bool(row["requested_pattern_present"]),
+            )
+            expected_case, expected_record = regenerated[key]
+            if expected_case is None:
+                a_hashes_ok = a_hashes_ok and row["status"] == expected_record["status"]
+                a_hashes_ok = a_hashes_ok and row.get("possible_pattern_count") == expected_record.get("possible_pattern_count")
+            else:
+                a_hashes_ok = a_hashes_ok and row.get("text_sha256") == expected_case.text_sha256
+                a_hashes_ok = a_hashes_ok and row.get("pattern_sha256") == expected_case.pattern_sha256
+                a_measured += row["status"] == "measured"
+        a_groups = _group_counts(a_raw, ("case_id", "algorithm"))
+        a_summary_check = _validate_benchmark_summary(a_raw, a_summary)
+        a_stage_complete = (
+            a_measured == a_meta["day10"]["generated_and_measured_case_count"]
+            and len(a_raw) == a_measured * 3 * 20
+            and len(a_counts) == a_measured * 3
+            and len(a_unrun) == a_meta["day10"]["unrun_case_count"]
+            and a_groups["minimum_rows_per_group"] == 20
+            and a_groups["maximum_rows_per_group"] == 20
+            and a_summary_check["passed"]
+            and a_hashes_ok
+        )
+        alphabet_reports.append(
+            {
+                "result_directory": str(directory),
+                "status": "complete_with_generation_limits" if a_stage_complete else "incomplete_or_invalid",
+                "target_cases": a_meta["day10"]["target_case_count"],
+                "measured_cases": a_measured,
+                "unrun_cases": len(a_unrun),
+                "raw_rows": len(a_raw),
+                "count_rows": len(a_counts),
+                "summary_rows": len(a_summary),
+                "unrun_reasons": dict(
+                    __import__("collections").Counter(row["status"] for row in a_unrun)
+                ),
+                "raw_groups": a_groups,
+                "summary_recomputed": a_summary_check,
+                "input_hashes_reproduced": a_hashes_ok,
+                "source_hashes": {
+                    "measurement_commit": a_meta["git"]["commit"],
+                    "day10_source_hash_matches": a_meta["day10"]["source_sha256"]["experiments/day10.py"] == source_hashes["experiments/day10.py"],
+                },
+                "elapsed_seconds": (
+                    datetime_from_iso(a_meta["started_at_utc"], a_meta["completed_at_utc"])
+                ),
+            }
+        )
+    stage_reports["D_alphabet"] = alphabet_reports
+    return {
+        "audit_created_at_utc": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
+        "stages": stage_reports,
+        "all_stage_data_valid": (
+            p_stage_complete and m_stage_complete and r_stage_complete
+            and all(row["status"].startswith("complete") for row in alphabet_reports)
+        ),
+    }
+
+
+def datetime_from_iso(start: str, end: str) -> float:
+    from datetime import datetime
+
+    return (datetime.fromisoformat(end) - datetime.fromisoformat(start)).total_seconds()
 
 
 def _write_summary(path: Path, rows: list[dict[str, object]]) -> None:
@@ -369,22 +810,25 @@ def _alphabet_analysis(directories: Sequence[Path], output: Path) -> None:
         for row in json.loads((directory / "cases.json").read_text(encoding="utf-8"))
     ]
     completed = {row["case_id"]: row for row in cases if row.get("status") == "measured"}
-    timing_by_case_algo: dict[tuple[str, str], list[float]] = {}
+    timing_by_case_algo: dict[tuple[str, str, str], list[float]] = {}
     for row in raw:
-        timing_by_case_algo.setdefault((row["case_id"], row["algorithm"]), []).append(
-            float(row["end_to_end_ns"])
-        )
+        for field in ("preprocessing_ns", "search_ns", "end_to_end_ns"):
+            timing_by_case_algo.setdefault(
+                (row["case_id"], row["algorithm"], field), []
+            ).append(float(row[field]))
     count_by_case_algo = {
         (row["case_id"], row["algorithm"]): row for row in counts
     }
     seed_rows: list[dict[str, object]] = []
     for case_id, case in completed.items():
         medians = {
-            algorithm: statistics.median(timing_by_case_algo[(case_id, algorithm)])
+            algorithm: {
+                field: statistics.median(timing_by_case_algo[(case_id, algorithm, field)])
+                for field in ("preprocessing_ns", "search_ns", "end_to_end_ns")
+            }
             for algorithm in ("naive", "kmp", "boyer_moore_both")
         }
-        naive = medians["naive"]
-        for algorithm, median in medians.items():
+        for algorithm, timing_medians in medians.items():
             count = count_by_case_algo[(case_id, algorithm)]
             seed_rows.append(
                 {
@@ -396,8 +840,17 @@ def _alphabet_analysis(directories: Sequence[Path], output: Path) -> None:
                     "seed": case["seed"],
                     "pattern_present": case["requested_pattern_present"],
                     "algorithm": algorithm,
-                    "end_to_end_median_ns": median,
-                    "paired_speedup_vs_naive": naive / median if median else "",
+                    "preprocessing_median_ns": timing_medians["preprocessing_ns"],
+                    "search_median_ns": timing_medians["search_ns"],
+                    "end_to_end_median_ns": timing_medians["end_to_end_ns"],
+                    "search_paired_speedup_vs_naive": (
+                        medians["naive"]["search_ns"] / timing_medians["search_ns"]
+                        if timing_medians["search_ns"] else ""
+                    ),
+                    "end_to_end_paired_speedup_vs_naive": (
+                        medians["naive"]["end_to_end_ns"] / timing_medians["end_to_end_ns"]
+                        if timing_medians["end_to_end_ns"] else ""
+                    ),
                     "search_comparisons": count["search_comparisons"],
                     "preprocessing_comparisons": count["preprocessing_comparisons"],
                     "match_count": count["match_count"],
@@ -412,22 +865,36 @@ def _alphabet_analysis(directories: Sequence[Path], output: Path) -> None:
     aggregate: list[dict[str, object]] = []
     for key, values in sorted(grouped.items()):
         medians = [float(row["end_to_end_median_ns"]) for row in values]
-        paired = [float(row["paired_speedup_vs_naive"]) for row in values]
-        naive_values = [
-            float(row["end_to_end_median_ns"])
-            for row in seed_rows
-            if all(str(row[field]) == key[index] for index, field in enumerate(key_fields[:-1]))
+        search_medians = [float(row["search_median_ns"]) for row in values]
+        preprocessing_medians = [float(row["preprocessing_median_ns"]) for row in values]
+        paired = [float(row["end_to_end_paired_speedup_vs_naive"]) for row in values]
+        paired_search = [float(row["search_paired_speedup_vs_naive"]) for row in values]
+        naive_rows = [
+            row for row in seed_rows
+            if all(
+                str(row[field]) == key[index]
+                for index, field in enumerate(key_fields[:-1])
+            )
             and row["algorithm"] == "naive"
         ]
+        naive_values = [float(row["end_to_end_median_ns"]) for row in naive_rows]
+        naive_search_values = [float(row["search_median_ns"]) for row in naive_rows]
         aggregate.append(
             {
                 **dict(zip(key_fields, key)),
                 "seed_count": len(values),
+                "preprocessing_median_of_seed_medians_ns": statistics.median(preprocessing_medians),
+                "search_median_of_seed_medians_ns": statistics.median(search_medians),
                 "end_to_end_median_of_seed_medians_ns": statistics.median(medians),
                 "end_to_end_seed_mean_ns": statistics.fmean(medians),
                 "end_to_end_seed_sample_stddev_ns": statistics.stdev(medians) if len(medians) >= 2 else "",
-                "paired_speedup_median": statistics.median(paired),
-                "ratio_of_aggregate_medians_vs_naive": (
+                "search_paired_speedup_median": statistics.median(paired_search),
+                "end_to_end_paired_speedup_median": statistics.median(paired),
+                "search_ratio_of_aggregate_medians_vs_naive": (
+                    statistics.median(naive_search_values) / statistics.median(search_medians)
+                    if statistics.median(search_medians) else ""
+                ),
+                "end_to_end_ratio_of_aggregate_medians_vs_naive": (
                     statistics.median(naive_values) / statistics.median(medians)
                     if statistics.median(medians) else ""
                 ),
@@ -613,6 +1080,13 @@ def analyze(
     )
     if alphabet_directories:
         _alphabet_analysis(alphabet_directories, target)
+    validation = _validate_results(
+        preprocessing, memory, reuse, alphabet_directories
+    )
+    (target / "validation.json").write_text(
+        json.dumps(validation, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
     provenance = {
         "input_result_directories": {
             "preprocessing": str(preprocessing.resolve()),
@@ -629,6 +1103,10 @@ def analyze(
         },
         "python_version": sys.version,
         "analysis_scope": "recomputed summaries from preserved raw CSV; model predictions are explicitly separate from measurements",
+        "analysis_source_sha256": {
+            "experiments/analyze_day10.py": _sha256(Path(__file__).read_bytes()),
+        },
+        "validation_passed": validation["all_stage_data_valid"],
     }
     (target / "metadata.json").write_text(
         json.dumps(provenance, indent=2) + "\n", encoding="utf-8"
