@@ -1,0 +1,74 @@
+{
+  "figures": [
+    {
+      "figure": "01_length_scaling",
+      "caption": "DAY 7: median of 3 seed medians; shaded min\u2013max of seed medians, not IQR."
+    },
+    {
+      "figure": "02_pattern_speedup",
+      "caption": "DAY 7: median of per-seed Naive / algorithm search-time ratios."
+    },
+    {
+      "figure": "03_repetitive_runtime",
+      "caption": "DAY 8: search-only median of 20 repeats; three deterministic inputs."
+    },
+    {
+      "figure": "04_theory_validation",
+      "caption": "DAY 8: all 126 measured algorithm/input rows agree exactly; coincident points overlap."
+    },
+    {
+      "figure": "05_bm_ablation",
+      "caption": "DAY 8: controlled match shift = 1 for all rules; default match shift differs. Both tables are built in every mode."
+    },
+    {
+      "figure": "06_real_dna",
+      "caption": "DAY 9: median and within-input Q1\u2013Q3 of 20 repeats; one input seed, distributions and match counts differ."
+    },
+    {
+      "figure": "07_alphabet_effect",
+      "caption": "DAY 10: median of seed medians for shifts; speedup is ratio of aggregate time medians, not paired speedup."
+    },
+    {
+      "figure": "08_preprocessing",
+      "caption": "DAY 10: per-call time from batched samples; median of 3 seed medians; zero excluded from log axis."
+    },
+    {
+      "figure": "09_memory",
+      "caption": "DAY 10: median of 5 tracemalloc trials; input and prepared tables excluded; output included, not RSS."
+    },
+    {
+      "figure": "10_reuse_savings",
+      "caption": "DAY 10: median and min\u2013max across completed input groups; changing group mix prevents clean across-R causal comparison."
+    },
+    {
+      "figure": "11_break_even",
+      "caption": "DAY 10: actual batch medians vs P+R\u00d7S_A model. KMP no finite break-even; BM estimated minimum R=1 for this input."
+    },
+    {
+      "figure": "12_selection_map",
+      "caption": "DAY 10: 46 seed-aggregate conditions; exploratory flags, not statistical significance. Missing 2 aggregate cells represent 6 impossible input seeds."
+    }
+  ],
+  "source_sha256": {
+    "results/day10_analysis/day10_analysis_20261210T020908Z_0229f840/validation.json": "332838a74f8b5086e83f5facaa658507e18e298c42ea84194a57e8177878c0e9",
+    "results/length_analysis_20261207T021305Z_7cad6766/seed_aggregate.csv": "509a230769bbaba51d7ae70d36d72be3fbbcd90d2145995572faf327c790d2d6",
+    "results/length_analysis_20261207T021305Z_7cad6766/seed_medians.csv": "06b2fd0f3812fc1126ed3b42c75a3643856d6ed97609feafa0d0351242586771",
+    "results/repetitive_analysis_20261208T015748Z_c05e471d/repetitive_summary.csv": "5d512e8367b44789f83ce6dd960c98b7132fa5f56630f3281cdca7dacd252d0c",
+    "results/repetitive_analysis_20261208T015748Z_c05e471d/theory_comparison.csv": "cbe3311d21d4fbd8eac7571ffdca3d51520dd23ef7aac977ff501a1731d63096",
+    "results/repetitive_analysis_20261208T015748Z_c05e471d/bm_rule_comparison.csv": "6bb92b82bed5acb07f7a03bbc9b7627f2331c05c7e95ed015b6ccd96b9c3d9fc",
+    "results/real_world_datasets/day9_real_world_datasets_20261209T004437Z_6e7795d8/summary.csv": "28367fef677a48a7d5115ab28c210fddf1a22669ee00249c327357367d9dbc05",
+    "results/real_world_datasets/day9_real_world_datasets_20261209T004437Z_6e7795d8/cases.json": "fd97ea0b7f7cc7264822f33128a1738ae1e71bd314b68c2fcf117b10c64f4573",
+    "results/day10_analysis/day10_analysis_20261210T020908Z_0229f840/alphabet_aggregate.csv": "485cb062fc646831928dcee20217efa6ac51882d5e5b1fd0aa988177f3a3e61a",
+    "results/day10_analysis/day10_analysis_20261210T020908Z_0229f840/preprocessing_analysis.csv": "0ecaae1e391c7089940e37c995684a8b46c3b5d622ee8918ae4a11576eabadab",
+    "results/day10_analysis/day10_analysis_20261210T020908Z_0229f840/memory_ranges.csv": "db3cdba338c450f7a461f40faeb006efc70251f043504251f6b3e2f0094b89ee",
+    "results/day10_analysis/day10_analysis_20261210T020908Z_0229f840/reuse_actual_analysis.csv": "cc7924feb4847bac56a7c168ef05a046defa62f5c4f88c7d2a7872f3e8313260",
+    "results/day10_analysis/day10_analysis_20261210T020908Z_0229f840/break_even_analysis.csv": "c2905942d476b40d059353a992a6dc56ce6d1525f0fe8bcf27ac63f39b1bbc92",
+    "results/day10_analysis/day10_analysis_20261210T020908Z_0229f840/alphabet_winners.csv": "f454f0302fdae76da382fa852d6cb9f33a5232f09fa84d0ffbc42cdd2ba3f6c6",
+    "results/length_analysis_20261207T021305Z_7cad6766/selection_map.csv": "2d28f22e37b0b4f211c9562f3f9676617431ce2dac5ff8081270f6b4559ea871"
+  },
+  "rendering_versions": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "matplotlib": "3.10.8"
+  }
+}

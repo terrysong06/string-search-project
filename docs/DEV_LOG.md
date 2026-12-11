@@ -147,3 +147,9 @@
 - Stage D 목표 144개 중 138개를 실행해 8,280 raw rows·414 counts·1,242 summaries를 보존했다. alphabet 2, m=10의 미존재 패턴 6개는 각 텍스트의 전 후보를 열거해 불가능함을 입증했다. DAY 7과 일치하는 입력 hash는 역사적 참조로만 사용했으며 기존 시간을 새 결과처럼 사용하지 않았다.
 - Codespaces 재시작 후 프로세스/진행상태를 확인하고 이미 완료된 측정은 재실행하지 않았다. 출력 원본을 덮어쓰지 않고 summary·hash·iteration·oracle·테이블 fingerprint·tracemalloc restoration 감사를 수행했다. 분석기와 테스트의 사후 변경은 측정 source와 구별했다.
 - 상세 결과와 추정 손익분기점, stage omissions, 원본 경로, 선택 기준 초안은 `docs/PREPROCESSING_MEMORY_EXPERIMENTS.md`에 정리했다. 기존 실험 기록의 한계도 해당 보완 연구와 교차 참조했다. Codespaces 재시작 이후 재실험 없이 원본을 감사했고, 최신 분석 스냅샷 `results/day10_analysis/day10_analysis_20261210T020908Z_0229f840/validation.json`에서 A/B/D validation이 true, C가 사전 예산 미실행을 포함한 complete 상태, `all_stage_data_valid=true`임을 확인했다. 최종 `python3 -m unittest discover -s tests -v`는 80개 중 79개 통과, 기존 stress test 1개 skip이다. `python3 -m compileall -q src experiments tests`, `git diff --check`, `git diff --cached --check`도 통과했다. 최종 측정 후 커밋, push, merge, issue close 및 DAY 11/12 작업은 하지 않았다.
+
+## 2026-12-11 — DAY 11 결과 시각화 및 종합 분석
+
+- 최신 `origin/develop` 커밋 `b5237ef`에서 `feature/11-visualization-analysis` 브랜치를 만들고 열린 이슈 #11의 완료 조건을 확인했다. 저장소 루트의 `day11_visualization.zip`은 추적하지 않은 채 ZIP에 포함된 `figures/day11/`, `experiments/plot_day11.py`, `docs/VISUALIZATION_ANALYSIS.md`만 반영했다.
+- 기존 DAY 7–10 결과로 작성된 12개 PNG/SVG 쌍과 입력별 SHA-256 manifest를 확인했다. manifest의 원본 입력 15개 해시는 현재 저장소의 해당 파일과 모두 일치했다. 검토된 자료는 시간·비교 횟수·전처리·메모리와 조건/통계를 표시하고, 적용 가능한 Q1–Q3 또는 seed 범위와 함께 측정 사실·이론·가설 지지 여부·미실행 조건·한계를 구분한다.
+- README에 DAY 11 문서 링크와 기존 결과만 읽는 재현 명령을 추가했다. 시각화 스크립트는 실행하지 않았고, 벤치마크 재실행이나 그래프 재생성도 하지 않았다.

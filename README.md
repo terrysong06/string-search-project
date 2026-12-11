@@ -124,6 +124,15 @@ python3 -m experiments.day10 alphabet --text-length 10000
 python3 -m experiments.day10 alphabet --text-length 100000
 ```
 
+## DAY 11 결과 시각화 및 알고리즘 선택 기준
+
+DAY 7–10의 보존된 결과를 바탕으로 길이·패턴·반복 입력·실제 영문 및 모의 DNA 조건의 검색시간, 비교 횟수, 전처리 비용, 메모리, 재사용 손익분기점을 12개 그래프로 요약했다. 측정 사실과 이론, 탐색적 선택 기준, 미실행 조건 및 해석 한계는 [시각화 및 종합 분석](docs/VISUALIZATION_ANALYSIS.md)에 기록했다. 각 그림의 원본 입력 SHA-256과 지표 설명은 [`figures/day11/manifest.json`](figures/day11/manifest.json)에서 확인할 수 있다. 재현은 기존 측정 결과만 읽으며 벤치마크를 실행하지 않는다.
+
+```sh
+python3 -m pip install numpy pandas matplotlib
+python3 -m experiments.plot_day11
+```
+
 ## 실행 계획
 
 1. Naive Search, KMP, Bad Character 및 Good Suffix 규칙을 모두 사용하는 Boyer-Moore를 구현하고 테스트합니다.
@@ -143,3 +152,4 @@ python3 -m experiments.day10 alphabet --text-length 100000
 - [DAY 8 반복 문자열 실험](docs/REPETITIVE_EXPERIMENTS.md)
 - [DAY 9 실제 텍스트 및 모의 DNA 실험](docs/REAL_WORLD_EXPERIMENTS.md)
 - [DAY 10 전처리·메모리·재사용·알파벳 실험](docs/PREPROCESSING_MEMORY_EXPERIMENTS.md)
+- [DAY 11 시각화 및 종합 분석](docs/VISUALIZATION_ANALYSIS.md)
